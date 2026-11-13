@@ -4,6 +4,7 @@ import './App.css';
 function App() {
   const [activeSection, setActiveSection] = useState('home');
   const [activeProject, setActiveProject] = useState(null);
+  const [activeDocument, setActiveDocument] = useState(null);
   const [formStatus, setFormStatus] = useState('');
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -97,6 +98,7 @@ function App() {
   const aboutRef = useRef(null);
   const skillsRef = useRef(null);
   const projectsRef = useRef(null);
+  const internshipRef = useRef(null);
   const achievementsRef = useRef(null);
   const contactRef = useRef(null);
 
@@ -196,6 +198,7 @@ function App() {
       { id: 'about', ref: aboutRef },
       { id: 'skills', ref: skillsRef },
       { id: 'projects', ref: projectsRef },
+      { id: 'internship', ref: internshipRef },
       { id: 'achievements', ref: achievementsRef },
       { id: 'contact', ref: contactRef }
     ];
@@ -313,51 +316,122 @@ function App() {
       longDescription: "Built the event platform for Asthra, KIT. This web application handled student event registrations, workshop coordination, and live scheduling. To automate logistics, I developed a Python-based certificate generator integrated with pandas and python-pptx, which auto-generated, customized, and dispatched event participation credentials to over 500 participants.",
       skills: ["React", "Python", "Automation", "HTML5", "CSS3", "JavaScript", "Tailwind CSS"],
       image: `${process.env.PUBLIC_URL}/asthra.png`,
-      github: "https://github.com",
+      github: "https://github.com/ammuelsa17-ui",
       demo: "https://kitasthra.in",
       badge: "Live Deployment — 500+ students"
     },
     {
       id: 2,
-      num: "02 // INSTITUTIONAL DEV",
+      num: "02 // AI LEGAL TECH",
+      title: "InfoRight AI",
+      description: "AI-powered legal intelligence and citizen rights platform with automated document analysis, conversational guidance, and legal query answering.",
+      longDescription: "InfoRight AI is an intelligent legal tech application developed with modern full-stack architecture. Integrated AI models to parse complex documentation into plain-language summaries, empower citizens with immediate rights verification, and deliver real-time interactive query assistance.",
+      skills: ["Next.js", "React", "Node.js", "AI / LLM", "REST APIs", "Tailwind CSS"],
+      image: `${process.env.PUBLIC_URL}/inforight_ai.png`,
+      github: "https://github.com/ammuelsa17-ui/inforight-ai",
+      demo: "https://inforight-ai.vercel.app",
+      badge: "Live Deployment — Vercel"
+    },
+    {
+      id: 3,
+      num: "03 // DATA ANALYTICS & ML",
+      title: "KSP Crime Analyst",
+      description: "Crime data intelligence and predictive analytics platform engineered for the Karnataka State Police (KSP) Datathon 2026.",
+      longDescription: "Developed for the Karnataka State Police Crime Datathon 2026. Built an end-to-end analytical pipeline transforming law enforcement records into actionable crime intelligence, featuring geospatial hotspot mapping, offense pattern clustering, predictive recurrence analytics, and an interactive command dashboard.",
+      skills: ["Python", "Data Analytics", "Machine Learning", "React", "Node.js", "Tailwind CSS"],
+      image: `${process.env.PUBLIC_URL}/ksp_crime_analytics.png`,
+      github: "https://github.com/ammuelsa17-ui/ksp-crime-analytics",
+      demo: "https://github.com/ammuelsa17-ui/ksp-crime-analytics",
+      badge: "KSP Datathon 2026 Prototype"
+    },
+    {
+      id: 4,
+      num: "04 // INSTITUTIONAL DEV",
       title: "EduNexa Platform",
       description: "A comprehensive student-centric learning dashboard with interactive progress analytics, attendance tracker, and course syllabus pathways.",
       longDescription: "EduNexa is a mock educational management dashboard. The frontend is fully responsive and integrates charts, calendar events, grade books, and syllabus progression widgets to streamline administration and learning experiences for universities.",
       skills: ["React", "CSS3", "Charts.js", "Node.js", "State Management", "Tailwind CSS"],
       image: `${process.env.PUBLIC_URL}/edunexa.png`,
-      github: "https://github.com",
-      demo: "https://github.com",
+      github: "https://github.com/ammuelsa17-ui",
+      demo: "https://github.com/ammuelsa17-ui",
       badge: "1st Place — Mastermind 2K26"
     },
     {
-      id: 3,
-      num: "03 // 3D GRAPHICS",
+      id: 5,
+      num: "05 // 3D GRAPHICS",
       title: "Nexus 3D Portal",
       description: "An interactive, web-based WebGL experiment featuring a reactive particle field, custom lighting, and morphing wireframe shapes.",
       longDescription: "The Nexus Portal is a showcase of high-end 3D interfaces. Using React Three Fiber and Three.js, it creates interactive WebGL spaces, particle systems that follow cursor physics, and geometric shaders that transition shape based on section scroll events.",
       skills: ["Three.js", "React Three Fiber", "WebGL", "GLSL", "Custom Shaders", "Tailwind CSS"],
       image: null,
-      github: "https://github.com",
-      demo: "https://github.com"
+      github: "https://github.com/ammuelsa17-ui",
+      demo: "https://github.com/ammuelsa17-ui"
+    }
+  ];
+
+  const internshipDocuments = [
+    {
+      id: 'certificate',
+      title: 'Certificate of Internship',
+      category: 'VERIFIED CREDENTIAL',
+      issuer: 'ElevanceSkills',
+      signee: 'Vetriselvan G. (Chief Executive Officer)',
+      date: 'Aug 17, 2026',
+      tenure: 'Jun 12, 2026 – Aug 12, 2026',
+      docId: '6a80da6e6ede3c991b0604b2',
+      image: `${process.env.PUBLIC_URL}/elevance_internship_certificate.png`,
+      pdf: `${process.env.PUBLIC_URL}/elevance_internship_certificate.pdf`,
+      description: 'Officially certifies the successful completion of the Full Stack Web Development Internship (June 12, 2026 – August 12, 2026).',
+      badge: 'Official Certificate'
+    },
+    {
+      id: 'lor',
+      title: 'Letter of Recommendation (LOR)',
+      category: 'EXECUTIVE ENDORSEMENT',
+      issuer: 'ElevanceSkills',
+      signee: 'Jay Kumar (Chief Human Resources Officer)',
+      date: 'Aug 17, 2026',
+      tenure: 'Jun 12, 2026 – Aug 12, 2026',
+      docId: 'LOR / ElevanceSkills',
+      image: `${process.env.PUBLIC_URL}/elevance_lor_letter.png`,
+      pdf: `${process.env.PUBLIC_URL}/elevance_lor_letter.pdf`,
+      description: 'Executive recommendation letter highlighting analytical thinking, problem-solving, quality delivery, perseverance, and strong team collaboration.',
+      highlightQuote: 'What truly stood out was Harshini Ilakkiya’s commitment to excellence and continuous improvement. His/Her curiosity, perseverance, and enthusiasm to take initiative made a lasting impact on our projects and team culture. I wholeheartedly recommend Harshini Ilakkiya.',
+      badge: 'Wholehearted Recommendation'
+    },
+    {
+      id: 'experience',
+      title: 'Work Experience Letter',
+      category: 'SERVICE VERIFICATION',
+      issuer: 'ElevanceSkills',
+      signee: 'Jay Kumar (Chief Human Resources Officer)',
+      date: 'Aug 17, 2026',
+      tenure: 'Jun 12, 2026 – Aug 12, 2026',
+      docId: 'EXP / ElevanceSkills',
+      image: `${process.env.PUBLIC_URL}/elevance_experience_letter.png`,
+      pdf: `${process.env.PUBLIC_URL}/elevance_experience_letter.pdf`,
+      description: 'Formal experience letter certifying tenure as a Full Stack Web Development Intern, highlighting diligence, professional delivery, and proactive contribution to full-stack projects.',
+      highlightQuote: 'During his/her tenure with us, Harshini Ilakkiya performed his/her responsibilities with diligence and professionalism. He/She actively contributed to the Full Stack Web Development project and demonstrated strong problem-solving abilities and technical skills.',
+      badge: 'Verified Experience'
     }
   ];
 
   const skillCategories = [
     {
       title: "Programming",
-      skills: ["C++", "JavaScript", "Python"]
+      skills: ["C", "C++", "Java", "Python", "JavaScript"]
     },
     {
       title: "Frontend",
-      skills: ["HTML", "CSS", "React", "Tailwind CSS"]
+      skills: ["HTML5", "CSS3", "React", "Tailwind CSS", "Next.js"]
     },
     {
-      title: "Backend",
-      skills: ["Node.js", "Express.js"]
+      title: "Backend & Database",
+      skills: ["Node.js", "Express.js", "SQL", "MongoDB"]
     },
     {
-      title: "Tools",
-      skills: ["Git", "GitHub", "VS Code"]
+      title: "Tools & Platforms",
+      skills: ["Git", "GitHub", "VS Code", "Vercel / Netlify"]
     }
   ];
 
@@ -436,7 +510,7 @@ function App() {
         {/* Desktop Navigation */}
         <nav className="hidden md:flex items-center gap-8">
           <ul className="flex gap-8 list-none m-0 p-0">
-            {['home', 'about', 'skills', 'projects', 'achievements', 'contact'].map((section) => (
+            {['home', 'about', 'skills', 'projects', 'internship', 'achievements', 'contact'].map((section) => (
               <li key={section} className="relative">
                 <button 
                   onClick={() => scrollToSection(section)}
@@ -477,7 +551,7 @@ function App() {
         {/* Mobile Dropdown Menu */}
         <div className={`fixed top-0 left-0 w-full h-screen bg-brand-creamPrimary/98 backdrop-blur-lg flex flex-col justify-center items-center gap-8 transition-transform duration-500 z-40 ${mobileMenuOpen ? 'translate-x-0' : 'translate-x-full'}`}>
           <ul className="flex flex-col gap-6 list-none text-center p-0 m-0">
-            {['home', 'about', 'skills', 'projects', 'achievements', 'contact'].map((section) => (
+            {['home', 'about', 'skills', 'projects', 'internship', 'achievements', 'contact'].map((section) => (
               <li key={section}>
                 <button 
                   onClick={() => scrollToSection(section)}
@@ -541,14 +615,14 @@ function App() {
               <p className={`text-base md:text-lg text-brand-charcoalMedium font-light leading-relaxed max-w-lg mb-8 transition-all duration-700 ease-out transform delay-300 ${
                 isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
               }`}>
-                Building scalable web applications as a C++, React, Node.js, and AI enthusiast. Passionate about creating digital solutions and open to internship and collaboration opportunities.
+                Building scalable web applications with C, C++, Java, React, Node.js, and AI. Passionate about creating high-impact digital solutions with verified full-stack experience.
               </p>
 
               {/* Skills Tags */}
               <div className={`flex flex-wrap gap-2 mb-8 transition-all duration-700 ease-out transform delay-300 ${
                 isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
               }`}>
-                {["C++", "REACT", "NODE.JS", "AI/ML", "JAVASCRIPT", "MONGODB"].map((tag) => (
+                {["C", "C++", "JAVA", "PYTHON", "REACT", "NODE.JS", "SQL", "AI/ML"].map((tag) => (
                   <span key={tag} className="font-mono text-[10px] sm:text-[11px] font-semibold bg-brand-creamSecondary/80 border border-brand-charcoalDark/5 text-brand-charcoalMedium py-1.5 px-4 rounded-xl">
                     {tag}
                   </span>
@@ -777,8 +851,8 @@ function App() {
                 </svg>
               </div>
               <div className="flex flex-col text-left">
-                <span className="text-lg md:text-2xl font-heading font-black text-brand-redAccent leading-tight">OPEN TO</span>
-                <span className="font-mono text-[9px] md:text-[11px] uppercase tracking-wider text-white/70">Internships</span>
+                <span className="text-lg md:text-2xl font-heading font-black text-brand-redAccent leading-tight">COMPLETED</span>
+                <span className="font-mono text-[9px] md:text-[11px] uppercase tracking-wider text-white/70">Full Stack Intern</span>
               </div>
             </div>
             
@@ -1003,7 +1077,7 @@ function App() {
             </div>
 
             {/* Grid of Projects */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-10 pointer-events-auto">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10 pointer-events-auto">
               {projects.map((project, idx) => (
                 <div 
                   key={project.id} 
@@ -1113,6 +1187,178 @@ function App() {
           </div>
         </section>
 
+        {/* Section: Internship Experience */}
+        <section 
+          id="internship" 
+          ref={internshipRef} 
+          className="relative text-brand-charcoalDark py-16 md:py-24 px-6 md:px-12 border-t border-brand-charcoalDark/5"
+        >
+          <div className="absolute inset-0 bg-brand-creamPrimary -z-20 pointer-events-none" />
+          <div className="w-full max-w-7xl mx-auto relative z-30">
+            {/* Header */}
+            <div className="flex flex-col md:flex-row md:items-end justify-between mb-16 pointer-events-auto reveal-element">
+              <div className="text-left">
+                <div className="inline-flex items-center gap-2 font-mono text-xs font-bold text-brand-redAccent uppercase tracking-widest mb-4">
+                  <span>✦</span> 04 // EXPERIENCE
+                </div>
+                <h2 className="font-heading font-black text-4xl md:text-6xl tracking-tighter uppercase leading-none">
+                  Internship
+                </h2>
+              </div>
+              <p className="text-brand-charcoalMedium max-w-md text-sm md:text-base mt-4 md:mt-0 text-left md:text-right">
+                Hands-on professional experience building full-stack applications at ElevanceSkills, verified by official credentials and leadership recommendation.
+              </p>
+            </div>
+
+            {/* Featured Internship Overview Card */}
+            <div className="glass-card-dark rounded-3xl p-8 md:p-10 mb-12 border border-brand-charcoalDark/10 bg-brand-creamSecondary/70 reveal-element">
+              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-6 border-b border-brand-charcoalDark/10">
+                <div>
+                  <div className="flex flex-wrap items-center gap-3 mb-2">
+                    <span className="font-mono text-[10px] font-bold text-brand-redAccent bg-brand-redAccent/10 px-3 py-1 rounded-full border border-brand-redAccent/20 uppercase tracking-widest">
+                      Full Stack Web Development
+                    </span>
+                    <span className="font-mono text-[10px] font-bold text-emerald-800 bg-emerald-100/80 px-3 py-1 rounded-full border border-emerald-300 uppercase tracking-widest flex items-center gap-1.5">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse" /> Verified Tenure
+                    </span>
+                  </div>
+                  <h3 className="font-heading font-black text-2xl md:text-3xl text-brand-charcoalDark uppercase">
+                    ElevanceSkills
+                  </h3>
+                  <p className="font-mono text-xs text-brand-charcoalMedium/80 mt-1">
+                    Full Stack Web Development Intern • June 12, 2026 – August 12, 2026 (2 Months)
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-3">
+                  <div className="bg-brand-creamPrimary/90 border border-brand-charcoalDark/10 rounded-2xl py-2.5 px-4 text-center">
+                    <span className="block font-heading font-black text-lg text-brand-redAccent">2 Months</span>
+                    <span className="font-mono text-[9px] uppercase tracking-wider text-brand-charcoalMedium/70">Completed</span>
+                  </div>
+                  <div className="bg-brand-creamPrimary/90 border border-brand-charcoalDark/10 rounded-2xl py-2.5 px-4 text-center">
+                    <span className="block font-heading font-black text-lg text-brand-redAccent">3 Documents</span>
+                    <span className="font-mono text-[9px] uppercase tracking-wider text-brand-charcoalMedium/70">Verified Credentials</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 pt-6">
+                <div className="lg:col-span-7 text-left">
+                  <h4 className="font-mono text-xs font-bold uppercase tracking-wider text-brand-charcoalDark/80 mb-3">
+                    Project Work & Contributions
+                  </h4>
+                  <p className="text-sm md:text-base text-brand-charcoalMedium leading-relaxed mb-4">
+                    Architected and developed full-stack web applications featuring responsive UI layouts, clean RESTful APIs, and reliable database schemas. Implemented modular frontend components and coordinated logic flows under structured engineering deadlines.
+                  </p>
+                  <p className="text-sm md:text-base text-brand-charcoalMedium leading-relaxed">
+                    Commended by executive leadership for exceptional problem-solving, continuous learning, and contributing positively to cross-functional team delivery.
+                  </p>
+
+                  <div className="flex flex-wrap gap-2 mt-6">
+                    {["React", "Node.js", "Express.js", "REST APIs", "Full Stack Architecture", "Tailwind CSS", "Team Collaboration"].map((tag) => (
+                      <span key={tag} className="font-mono text-[10px] font-semibold bg-brand-creamPrimary border border-brand-charcoalDark/10 text-brand-charcoalMedium py-1.5 px-3 rounded-lg">
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="lg:col-span-5 bg-brand-creamPrimary/80 border border-brand-charcoalDark/10 rounded-2xl p-6 flex flex-col justify-between">
+                  <div>
+                    <div className="font-mono text-[10px] font-bold text-brand-redAccent uppercase tracking-widest mb-3 flex items-center gap-1.5">
+                      <span>✦</span> LOR Endorsement
+                    </div>
+                    <blockquote className="text-xs md:text-sm text-brand-charcoalDark/90 italic leading-relaxed">
+                      "What truly stood out was Harshini Ilakkiya’s commitment to excellence and continuous improvement. His/Her curiosity, perseverance, and enthusiasm to take initiative made a lasting impact on our projects and team culture. I wholeheartedly recommend Harshini Ilakkiya for any future opportunities."
+                    </blockquote>
+                  </div>
+                  <div className="mt-4 pt-3 border-t border-brand-charcoalDark/10 text-right">
+                    <span className="block font-heading font-black text-xs text-brand-charcoalDark">— Jay Kumar</span>
+                    <span className="font-mono text-[10px] text-brand-charcoalMedium/70">Chief Human Resources Officer, ElevanceSkills</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Documents & Credentials Showcase */}
+            <div className="text-left mb-6 pointer-events-auto reveal-element">
+              <h3 className="font-heading font-extrabold text-xl md:text-2xl text-brand-charcoalDark uppercase">
+                Verified Credentials & Official Letters
+              </h3>
+              <p className="font-mono text-xs text-brand-charcoalMedium mt-1">
+                Click any credential card to inspect high-resolution verification and download the official PDF.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 pointer-events-auto">
+              {internshipDocuments.map((doc, idx) => (
+                <div 
+                  key={doc.id}
+                  onClick={() => setActiveDocument(doc)}
+                  className={`glass-card-dark flex flex-col overflow-hidden rounded-3xl group border border-brand-charcoalDark/10 hover:border-brand-redAccent/50 hover:shadow-brand-redAccent/[0.02] hover:shadow-2xl transition-all duration-500 hover:-translate-y-2 bg-brand-creamSecondary/70 cursor-pointer reveal-element ${
+                    idx === 0 ? '' : idx === 1 ? 'reveal-delay-150' : 'reveal-delay-300'
+                  }`}
+                >
+                  {/* Document preview container */}
+                  <div className="relative h-56 overflow-hidden w-full bg-white border-b border-brand-charcoalDark/5 flex items-center justify-center p-3">
+                    <img 
+                      src={doc.image} 
+                      alt={doc.title} 
+                      className="w-full h-full object-contain transition-transform duration-500 group-hover:scale-105 shadow-sm"
+                    />
+                    {/* Floating category badge */}
+                    <div className="absolute top-3 left-3 font-mono text-[9px] font-bold text-brand-redAccent bg-brand-creamPrimary/95 backdrop-blur-md py-1 px-2.5 rounded-full border border-brand-charcoalDark/5 tracking-widest uppercase">
+                      {doc.category}
+                    </div>
+                  </div>
+
+                  {/* Document details */}
+                  <div className="p-6 md:p-7 flex-1 flex flex-col justify-between">
+                    <div>
+                      <div className="flex items-center justify-between text-[10px] font-mono text-brand-charcoalMedium/70 mb-2">
+                        <span>{doc.issuer}</span>
+                        <span>{doc.date}</span>
+                      </div>
+                      <h4 className="font-heading font-black text-lg uppercase text-brand-charcoalDark mb-2 group-hover:text-brand-redAccent transition-colors duration-300">
+                        {doc.title}
+                      </h4>
+                      <p className="text-xs text-brand-charcoalMedium leading-relaxed mb-4">
+                        {doc.description}
+                      </p>
+                    </div>
+
+                    <div className="flex items-center justify-between border-t border-brand-charcoalDark/5 pt-4 mt-auto">
+                      <button 
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setActiveDocument(doc);
+                        }}
+                        className="text-[10px] font-mono font-bold uppercase tracking-wider text-brand-charcoalDark/80 hover:text-brand-redAccent flex items-center gap-1 transition-colors duration-200"
+                      >
+                        Inspect Details ↗
+                      </button>
+
+                      <a 
+                        href={doc.pdf} 
+                        download
+                        onClick={(e) => e.stopPropagation()}
+                        className="font-mono text-[10px] font-bold uppercase tracking-wider bg-brand-creamPrimary border border-brand-charcoalDark/15 hover:border-brand-redAccent hover:text-brand-redAccent text-brand-charcoalDark py-1.5 px-3 rounded-lg transition-all duration-300 flex items-center gap-1.5"
+                        title="Download Official PDF"
+                      >
+                        <svg className="w-3 h-3 fill-none stroke-current" strokeWidth="2.5" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                        </svg>
+                        PDF
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+          </div>
+        </section>
+
         {/* Section: Achievements */}
         <section 
           id="achievements" 
@@ -1123,7 +1369,7 @@ function App() {
           <div className="w-full max-w-7xl mx-auto relative z-30">
             <div className="text-center md:text-left mb-16 pointer-events-auto reveal-element">
               <div className="inline-flex items-center gap-2 font-mono text-xs font-bold text-brand-redAccent uppercase tracking-widest mb-4">
-                <span>✦</span> 04 // RECOGNITIONS
+                <span>✦</span> 05 // RECOGNITIONS
               </div>
               <h2 className="font-heading font-black text-4xl md:text-6xl tracking-tighter uppercase leading-none mb-4">
                 Achievements
@@ -1133,7 +1379,7 @@ function App() {
               </p>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 pointer-events-auto">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 pointer-events-auto">
               
               {/* Achievement 1: Mastermind */}
               <div className="glass-card-dark border-l-4 border-l-brand-redAccent p-8 hover:-translate-y-1 hover:shadow-2xl transition-all duration-300 relative overflow-hidden group reveal-element">
@@ -1195,6 +1441,50 @@ function App() {
                 </div>
               </div>
 
+              {/* Achievement 3: OOSC 4.0 Hackathon */}
+              <div 
+                onClick={() => setActiveDocument({
+                  id: 'oosc',
+                  title: 'OOSC 4.0 Hackathon — Certificate of Participation',
+                  category: 'NATIONAL HACKATHON',
+                  issuer: 'IIIT Allahabad & Unstop',
+                  signee: 'OOSC 4.0 Organizing Team',
+                  date: '2026',
+                  tenure: 'OOSC 4.0 Hackathon',
+                  docId: 'Unstop Verified',
+                  image: `${process.env.PUBLIC_URL}/oosc_certificate.jpg`,
+                  pdf: `${process.env.PUBLIC_URL}/oosc_certificate.jpg`,
+                  description: 'Officially certifies that Harshini Ilakkiya from Karpagam Institute of Technology (KIT), Coimbatore participated in the OOSC 4.0 Hackathon of Opportunity Open Source Conference (OOSC) 4.0 organized by Indian Institute of Information Technology (IIIT), Allahabad.'
+                })}
+                className="glass-card-dark border-l-4 border-l-brand-redAccent p-8 hover:-translate-y-1 hover:shadow-2xl transition-all duration-300 relative overflow-hidden group reveal-element reveal-delay-200 cursor-pointer"
+              >
+                {/* Decorative backdrop graphics */}
+                <div className="absolute right-0 top-0 w-36 h-36 bg-brand-redAccent/[0.03] rounded-full translate-x-10 -translate-y-10 group-hover:scale-110 transition-transform duration-500" />
+                
+                {/* Medal Symbol */}
+                <div className="flex flex-col sm:flex-row items-start gap-5">
+                  <div className="w-14 h-14 rounded-2xl bg-brand-redAccent/10 border border-brand-redAccent/20 flex items-center justify-center flex-shrink-0 text-2xl shadow-inner">
+                    🎖️
+                  </div>
+                  
+                  <div>
+                    <div className="inline-flex items-center gap-2 font-mono text-[9px] font-bold text-brand-redAccent bg-brand-redAccent/10 px-3 py-1 rounded-full border border-brand-redAccent/20 uppercase tracking-widest mb-3">
+                      OOSC 4.0 • IIIT Allahabad
+                    </div>
+                    <h3 className="font-heading font-black text-xl uppercase text-brand-charcoalDark leading-tight mb-3">
+                      National Hackathon
+                    </h3>
+                    <p className="text-xs md:text-sm text-brand-charcoalMedium leading-relaxed mb-4">
+                      Participated in the OOSC 4.0 Hackathon of Opportunity Open Source Conference organized by Indian Institute of Information Technology (IIIT), Allahabad via Unstop, developing open-source solutions.
+                    </p>
+                    <div className="flex flex-wrap items-center justify-between gap-3 text-[10px] font-mono text-brand-charcoalMedium/60">
+                      <span>📍 IIIT Allahabad</span>
+                      <span className="text-brand-redAccent font-bold">Inspect Certificate ↗</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
             </div>
           </div>
         </section>
@@ -1216,7 +1506,7 @@ function App() {
             {/* Left side details */}
             <div className="lg:col-span-6 text-left reveal-element">
               <div className="inline-flex items-center gap-2 font-mono text-xs font-bold text-brand-redAccent uppercase tracking-widest mb-4">
-                <span>✦</span> 04 // CONNECTIONS
+                <span>✦</span> 06 // CONNECTIONS
               </div>
               <h2 className="font-heading font-black text-3xl sm:text-4xl md:text-5xl tracking-tighter uppercase leading-none mb-6">
                 Let's build <br />
@@ -1464,6 +1754,120 @@ function App() {
                       Live Demo 🚀
                     </a>
                   )}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Document Details Modal Overlay */}
+      {activeDocument && (
+        <div 
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-brand-creamPrimary/80 backdrop-blur-md animate-modal-fade-in" 
+          onClick={() => setActiveDocument(null)}
+        >
+          <div 
+            className="relative w-full max-w-4xl bg-brand-creamWarm border border-brand-charcoalDark/15 rounded-3xl shadow-2xl overflow-y-auto max-h-[92vh] animate-modal-scale-up" 
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Close Button */}
+            <button 
+              className="absolute top-4 right-4 z-10 w-9 h-9 bg-brand-creamSecondary/50 hover:bg-brand-redAccent hover:text-brand-creamPrimary border border-brand-charcoalDark/10 text-brand-charcoalDark flex items-center justify-center font-bold rounded-full transition-all duration-200 cursor-pointer"
+              onClick={() => setActiveDocument(null)}
+              title="Close modal"
+            >
+              ×
+            </button>
+            
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-8 pt-16 pb-8 px-8 md:p-12">
+              {/* Left Column: High-Res Document Preview */}
+              <div className="md:col-span-6 flex flex-col justify-start">
+                <div className="w-full bg-white rounded-2xl border border-brand-charcoalDark/10 p-3 shadow-md overflow-hidden max-h-[65vh] flex items-center justify-center">
+                  <img 
+                    src={activeDocument.image} 
+                    alt={activeDocument.title} 
+                    className="w-full h-auto max-h-[60vh] object-contain rounded-lg"
+                  />
+                </div>
+                
+                <div className="mt-4 flex flex-wrap items-center gap-2">
+                  <span className="font-mono text-[10px] font-bold text-brand-redAccent bg-brand-creamSecondary/80 py-1 px-3 rounded-full border border-brand-charcoalDark/5 tracking-widest uppercase">
+                    {activeDocument.category}
+                  </span>
+                  <span className="font-mono text-[10px] text-brand-charcoalMedium/80 py-1 px-3 rounded-full bg-white/70 border border-brand-charcoalDark/5">
+                    {activeDocument.issuer}
+                  </span>
+                </div>
+              </div>
+
+              {/* Right Column: Detailed Verification Copy */}
+              <div className="md:col-span-6 flex flex-col justify-between">
+                <div>
+                  <h3 className="font-heading font-black text-2xl md:text-3xl text-brand-charcoalDark uppercase mb-3 tracking-tight leading-tight pr-6">
+                    {activeDocument.title}
+                  </h3>
+
+                  <div className="space-y-2 mb-6 text-xs text-brand-charcoalMedium border-y border-brand-charcoalDark/10 py-3">
+                    <div className="flex justify-between">
+                      <span className="font-mono font-bold text-brand-charcoalDark/70 uppercase">Organization:</span>
+                      <span className="font-medium text-brand-charcoalDark">{activeDocument.issuer}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="font-mono font-bold text-brand-charcoalDark/70 uppercase">Signatory:</span>
+                      <span className="font-medium text-brand-charcoalDark">{activeDocument.signee}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="font-mono font-bold text-brand-charcoalDark/70 uppercase">Tenure:</span>
+                      <span className="font-medium text-brand-charcoalDark">{activeDocument.tenure}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="font-mono font-bold text-brand-charcoalDark/70 uppercase">Issue Date:</span>
+                      <span className="font-medium text-brand-charcoalDark">{activeDocument.date}</span>
+                    </div>
+                    {activeDocument.docId && (
+                      <div className="flex justify-between items-center">
+                        <span className="font-mono font-bold text-brand-charcoalDark/70 uppercase">Reference / ID:</span>
+                        <span className="font-mono text-[10px] text-brand-redAccent bg-brand-redAccent/5 px-2 py-0.5 rounded border border-brand-redAccent/15">
+                          {activeDocument.docId}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+
+                  <p className="text-xs md:text-sm text-brand-charcoalMedium leading-relaxed mb-4">
+                    {activeDocument.description}
+                  </p>
+
+                  {activeDocument.highlightQuote && (
+                    <div className="bg-brand-creamPrimary/60 border border-brand-charcoalDark/10 rounded-xl p-4 mb-4">
+                      <div className="font-mono text-[9px] font-bold text-brand-redAccent uppercase tracking-widest mb-1.5">
+                        ✦ Excerpt
+                      </div>
+                      <blockquote className="text-xs text-brand-charcoalDark/85 italic leading-relaxed">
+                        "{activeDocument.highlightQuote}"
+                      </blockquote>
+                    </div>
+                  )}
+                </div>
+                
+                <div className="flex flex-wrap justify-end gap-3 border-t border-brand-charcoalDark/10 pt-5 mt-4">
+                  <button 
+                    className="font-mono text-xs font-bold uppercase tracking-wider bg-transparent border border-brand-charcoalDark/20 text-brand-charcoalDark hover:bg-brand-creamSecondary/50 py-2.5 px-5 rounded-full transition-all duration-200 cursor-pointer"
+                    onClick={() => setActiveDocument(null)}
+                  >
+                    Close
+                  </button>
+                  <a 
+                    href={activeDocument.pdf} 
+                    download
+                    className="font-mono text-xs font-bold uppercase tracking-wider bg-brand-redAccent text-brand-creamPrimary hover:bg-brand-charcoalDark py-2.5 px-6 rounded-full transition-all duration-200 cursor-pointer no-underline flex items-center justify-center gap-2 shadow-md hover:shadow-brand-redAccent/20"
+                  >
+                    <svg className="w-3.5 h-3.5 fill-none stroke-current" strokeWidth="2.5" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                    </svg>
+                    Download Official PDF
+                  </a>
                 </div>
               </div>
             </div>
