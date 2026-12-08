@@ -23,6 +23,11 @@ html {
   scroll-behavior: smooth;
 }
 
+:focus-visible {
+  outline: 2px solid var(--brand-red);
+  outline-offset: 3px;
+}
+
 body {
   background-color: var(--brand-cream-primary);
   color: var(--text-dark-charcoal);
@@ -338,4 +343,32 @@ body {
 /* Ground contact shadow beneath the floating character */
 .hero-ground-shadow {
   animation: shadow-pulse 3s ease-in-out infinite;
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .reveal-element {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .hero-image-wrapper::before,
+  .hero-image,
+  .hero-ground-shadow,
+  .animate-dash,
+  .animate-marquee {
+    animation: none !important;
+  }
 }
