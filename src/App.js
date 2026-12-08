@@ -9,11 +9,10 @@ function App() {
   const [activeSection, setActiveSection] = useState('home');
   const [activeProject, setActiveProject] = useState(null);
   const [activeDocument, setActiveDocument] = useState(null);
+  const [showMoreProjects, setShowMoreProjects] = useState(false);
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [audioPlaying, setAudioPlaying] = useState(false);
-  const [welcomeCardVisible, setWelcomeCardVisible] = useState(true);
 
   // Refs for scroll spying and accessible modal focus management
   const homeRef = useRef(null);
@@ -27,77 +26,6 @@ function App() {
   const projectModalCloseRef = useRef(null);
   const documentModalCloseRef = useRef(null);
   const lastFocusedElementRef = useRef(null);
-
-  // Web Audio chime fallback
-  const playChime = () => {
-    try {
-      const AudioContext = window.AudioContext || window.webkitAudioContext;
-      if (!AudioContext) return;
-      const ctx = new AudioContext();
-
-      const playNote = (freq, time, duration) => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(freq, time);
-        gain.gain.setValueAtTime(0, time);
-        gain.gain.linearRampToValueAtTime(0.15, time + 0.05);
-        gain.gain.exponentialRampToValueAtTime(0.0001, time + duration);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(time);
-        osc.stop(time + duration);
-      };
-
-      const now = ctx.currentTime;
-      playNote(261.63, now, 0.6);
-      playNote(329.63, now + 0.15, 0.6);
-      playNote(392.0, now + 0.3, 0.6);
-      playNote(523.25, now + 0.45, 0.8);
-    } catch (err) {
-      console.error('AudioContext failed:', err);
-    }
-  };
-
-  // Speaks friendly greeting via Web Speech API or plays synthesized chime
-  const handleGreetingPlay = () => {
-    if (audioPlaying) {
-      if ('speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-      }
-      setAudioPlaying(false);
-      return;
-    }
-
-    if ('speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance("Hi, I am Harshini. Welcome to my portfolio!");
-      utterance.pitch = 1.1;
-      utterance.rate = 0.95;
-
-      const voices = window.speechSynthesis.getVoices();
-      const englishVoice = voices.find(
-        (v) =>
-          v.lang.startsWith('en') &&
-          (v.name.toLowerCase().includes('google') ||
-            v.name.toLowerCase().includes('natural') ||
-            v.name.toLowerCase().includes('female'))
-      );
-      if (englishVoice) {
-        utterance.voice = englishVoice;
-      }
-
-      utterance.onstart = () => setAudioPlaying(true);
-      utterance.onend = () => setAudioPlaying(false);
-      utterance.onerror = () => setAudioPlaying(false);
-
-      window.speechSynthesis.speak(utterance);
-    } else {
-      playChime();
-      setAudioPlaying(true);
-      setTimeout(() => setAudioPlaying(false), 1200);
-    }
-  };
 
   // Scroll reveal observer
   useEffect(() => {
@@ -742,59 +670,52 @@ function App() {
 
       {/* Main Container */}
       <main className="relative z-10 w-full pointer-events-auto">
-        {/* Section 1: Hero / Home */}
+        {/* Section 1: Hero / Modern Developer Studio */}
         <section
           id="home"
           ref={homeRef}
-          className="relative text-brand-charcoalDark pt-28 md:pt-32 pb-16 md:pb-24 px-4 sm:px-6 md:px-12 flex flex-col justify-center items-center overflow-visible"
+          className="relative bg-brand-creamPrimary text-brand-charcoalDark pt-28 md:pt-32 pb-16 md:pb-24 px-5 sm:px-8 md:px-12 overflow-hidden"
         >
-          <div className="absolute inset-0 bg-brand-creamPrimary -z-20 pointer-events-none" />
-          <div className="absolute inset-0 grid-pattern-dark grid-mask opacity-50 -z-20 pointer-events-none" />
-          <div className="absolute top-1/4 left-1/4 w-[35rem] h-[35rem] bg-brand-redAccent/[0.02] blur-[120px] rounded-full -z-20 pointer-events-none" />
-          <div className="absolute bottom-1/4 right-1/4 w-[30rem] h-[30rem] bg-brand-creamSecondary/40 blur-[100px] rounded-full -z-20 pointer-events-none" />
-
-          <div className="w-full max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center relative z-20 overflow-visible">
-            {/* Left Column Text Info */}
-            <div className="lg:col-span-7 text-left pointer-events-auto w-full">
-              <div className="inline-flex items-center gap-2 font-mono text-xs font-bold text-brand-redAccent uppercase tracking-widest mb-3">
-                <span>✦</span> Harshini I.
+          <div className="w-full max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center animate-studio-enter">
+            {/* Left Column: Concise Identity, Display Headline, Badge & Primary Actions */}
+            <div className="lg:col-span-7 text-left">
+              <div className="inline-flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-xs font-bold text-brand-charcoalDark tracking-wider uppercase mb-5">
+                <span className="inline-flex items-center gap-2 whitespace-nowrap">
+                  <span className="w-2.5 h-2.5 rounded-sm bg-brand-redAccent inline-block flex-shrink-0" aria-hidden="true" />
+                  <span>Harshini I.</span>
+                </span>
+                <span className="text-brand-charcoalDark/35 hidden xs:inline" aria-hidden="true">/</span>
+                <span className="text-brand-charcoalMedium font-semibold">2nd-Year CSE · KIT, Coimbatore</span>
               </div>
 
-              <h1 className="font-heading font-black text-3xl sm:text-4xl md:text-5xl lg:text-[3.25rem] tracking-tight leading-[1.08] mb-5 text-brand-charcoalDark">
-                Building useful web applications with thoughtful engineering.
+              <h1 className="font-heading font-bold text-3xl sm:text-4xl lg:text-[2.9rem] tracking-tight leading-[1.12] mb-5 text-brand-charcoalDark max-w-2xl">
+                Ideas into code.<br />
+                <span className="text-brand-redAccent">Code into experiences.</span>
               </h1>
 
-              {/* Subtitle */}
-              <div className="flex items-center gap-3 mb-5">
-                <span className="hidden sm:block w-10 h-[1px] bg-brand-charcoalDark/40 flex-shrink-0" />
-                <p className="font-heading font-bold text-xs sm:text-sm text-brand-redAccent tracking-wide">
-                  Second-year CSE student • Full-stack developer • Aspiring software engineer
-                </p>
-              </div>
-
-              <p className="text-base md:text-lg text-brand-charcoalMedium leading-relaxed max-w-xl mb-6">
-                I’m a Computer Science and Engineering student at Karpagam Institute of Technology, Coimbatore. I build web applications with React, Next.js and AI integrations, while strengthening my programming and problem-solving foundations.
+              <p className="text-base md:text-lg text-brand-charcoalMedium leading-relaxed max-w-lg mb-6">
+                Full-stack web developer building practical React, Next.js, and AI-integrated applications while strengthening CS fundamentals.
               </p>
 
-              {/* Compact Achievement Highlight */}
-              <div className="mb-7">
+              {/* Compact Hackathon Achievement Badge */}
+              <div className="mb-8">
                 <button
                   type="button"
                   onClick={() => scrollToSection('achievements')}
-                  className="inline-flex items-center gap-2.5 text-left font-mono text-xs font-semibold text-brand-charcoalDark bg-brand-creamSecondary border border-brand-redAccent/25 hover:border-brand-redAccent hover:bg-brand-redAccent/5 px-4 py-2.5 rounded-xl transition-all duration-200 cursor-pointer"
+                  className="inline-flex items-center gap-2.5 text-left font-mono text-xs font-semibold text-brand-charcoalDark bg-white border border-brand-charcoalDark/15 hover:border-brand-redAccent px-4 py-2.5 rounded-xl shadow-sm transition-all duration-200 hover:-translate-y-0.5 cursor-pointer"
                 >
-                  <span aria-hidden="true" className="text-brand-redAccent font-bold">🏆</span>
+                  <span className="w-2 h-2 rounded-full bg-brand-redAccent flex-shrink-0" aria-hidden="true" />
                   <span>3rd Rank — AI-Powered Career Development Hackathon 2026</span>
                   <span aria-hidden="true" className="text-brand-redAccent font-bold">→</span>
                 </button>
               </div>
 
-              {/* Primary Action Buttons */}
-              <div className="flex flex-wrap gap-3.5">
+              {/* Main Actions (View Projects + Download Résumé) */}
+              <div className="flex flex-wrap items-center gap-4">
                 <button
                   type="button"
                   onClick={() => scrollToSection('projects')}
-                  className="font-mono text-xs font-bold uppercase tracking-wider bg-brand-redAccent text-brand-creamPrimary hover:bg-brand-charcoalDark py-3.5 px-6 rounded-xl transition-all duration-300 cursor-pointer shadow-md flex items-center gap-2"
+                  className="font-mono text-xs font-bold uppercase tracking-wider bg-brand-redAccent text-brand-creamPrimary hover:bg-brand-charcoalDark py-3.5 px-7 rounded-xl transition-all duration-200 hover:-translate-y-0.5 shadow-md cursor-pointer inline-flex items-center gap-2"
                 >
                   View Projects <span aria-hidden="true">↗</span>
                 </button>
@@ -802,222 +723,73 @@ function App() {
                 <a
                   href={`${process.env.PUBLIC_URL}/resume.pdf`}
                   download="Harshini_I_Resume.pdf"
-                  className="font-mono text-xs font-bold uppercase tracking-wider bg-brand-charcoalDark text-brand-creamPrimary hover:bg-brand-redAccent py-3.5 px-6 rounded-xl transition-all duration-300 cursor-pointer no-underline flex items-center gap-2"
+                  className="font-mono text-xs font-bold uppercase tracking-wider bg-brand-charcoalDark text-brand-creamPrimary hover:bg-brand-redAccent py-3.5 px-7 rounded-xl transition-all duration-200 hover:-translate-y-0.5 no-underline inline-flex items-center gap-2"
                 >
                   <svg className="w-3.5 h-3.5 fill-none stroke-current" strokeWidth="2.5" viewBox="0 0 24 24" aria-hidden="true">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
                   </svg>
-                  Download Resume
+                  Download Résumé
                 </a>
-
-                <button
-                  type="button"
-                  onClick={() => scrollToSection('contact')}
-                  className="font-mono text-xs font-bold uppercase tracking-wider bg-transparent border border-brand-charcoalDark/20 text-brand-charcoalDark hover:border-brand-redAccent hover:text-brand-redAccent py-3.5 px-6 rounded-xl transition-all duration-300 cursor-pointer flex items-center gap-2"
-                >
-                  Contact Me
-                </button>
-              </div>
-
-              {/* Social Links */}
-              <div className="mt-8 pt-6 border-t border-brand-charcoalDark/10">
-                <div className="font-mono text-[10px] font-bold text-brand-charcoalMedium uppercase tracking-widest mb-3">
-                  Profiles &amp; Direct Links
-                </div>
-                <div className="flex flex-wrap items-center gap-3">
-                  <a
-                    href={GITHUB_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="Harshini I on GitHub"
-                    className="w-10 h-10 rounded-xl border border-brand-charcoalDark/15 hover:border-brand-redAccent text-brand-charcoalDark hover:text-brand-redAccent flex items-center justify-center transition-all duration-300 bg-brand-creamSecondary/40 hover:bg-brand-redAccent/5"
-                  >
-                    <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
-                      <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.338.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
-                    </svg>
-                  </a>
-                  <a
-                    href={LINKEDIN_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="Harshini I on LinkedIn"
-                    className="w-10 h-10 rounded-xl border border-brand-charcoalDark/15 hover:border-brand-redAccent text-brand-charcoalDark hover:text-brand-redAccent flex items-center justify-center transition-all duration-300 bg-brand-creamSecondary/40 hover:bg-brand-redAccent/5"
-                  >
-                    <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
-                      <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.779-1.75-1.75s.784-1.75 1.75-1.75 1.75.779 1.75 1.75-.784 1.75-1.75 1.75zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" />
-                    </svg>
-                  </a>
-                  <a
-                    href={`mailto:${CONTACT_EMAIL}`}
-                    aria-label="Email Harshini I."
-                    className="w-10 h-10 rounded-xl border border-brand-charcoalDark/15 hover:border-brand-redAccent text-brand-charcoalDark hover:text-brand-redAccent flex items-center justify-center transition-all duration-300 bg-brand-creamSecondary/40 hover:bg-brand-redAccent/5"
-                  >
-                    <svg className="w-5 h-5 fill-none stroke-current" strokeWidth="2" viewBox="0 0 24 24" aria-hidden="true">
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                    </svg>
-                  </a>
-                  <a
-                    href={`${process.env.PUBLIC_URL}/resume.pdf`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-mono text-xs font-bold uppercase tracking-wider bg-transparent border border-brand-charcoalDark/15 hover:border-brand-redAccent text-brand-charcoalDark hover:text-brand-redAccent py-2.5 px-4 rounded-xl transition-all duration-300 cursor-pointer flex items-center gap-2 no-underline"
-                  >
-                    View Resume PDF
-                  </a>
-                </div>
               </div>
             </div>
 
-            {/* Right Column Illustration & Welcome Card */}
-            <div className="lg:col-span-5 relative w-full flex flex-col justify-center items-center z-20 pointer-events-auto mt-6 lg:mt-0 min-h-[280px] md:min-h-[460px] overflow-visible">
-              {/* Red glow circle behind character */}
-              <div
-                aria-hidden="true"
-                style={{
-                  position: 'absolute',
-                  top: '50%',
-                  left: '50%',
-                  transform: 'translate(-50%, -50%)',
-                  width: 'min(85vw, 420px)',
-                  height: 'min(85vw, 420px)',
-                  borderRadius: '50%',
-                  background:
-                    'radial-gradient(circle, rgba(220,50,50,0.28) 0%, rgba(230,57,70,0.14) 35%, rgba(255,120,120,0.05) 65%, transparent 80%)',
-                  pointerEvents: 'none',
-                  zIndex: 1,
-                }}
-              />
+            {/* Right Column: Geometric Studio Frame with Existing Anime Illustration */}
+            <div className="lg:col-span-5 flex justify-center lg:justify-end">
+              <div className="relative w-full max-w-[420px]">
+                {/* Offset geometric backdrop block */}
+                <div
+                  aria-hidden="true"
+                  className="absolute -bottom-3 -right-3 w-full h-full rounded-3xl border-2 border-brand-charcoalDark/15 bg-brand-creamSecondary pointer-events-none"
+                />
 
-              {/* Hero character image */}
-              <div
-                className="hero-image-wrapper"
-                style={{
-                  overflow: 'visible',
-                  position: 'relative',
-                  zIndex: 2,
-                  width: '100%',
-                  display: 'flex',
-                  justifyContent: 'center',
-                }}
-              >
-                <div style={{ width: '100%', display: 'flex', justifyContent: 'center' }}>
-                  <img
-                    src={`${process.env.PUBLIC_URL}/hero_illustration.png`}
-                    alt="Illustration of Harshini I."
-                    className="hero-image"
-                    style={{
-                      width: '100%',
-                      maxWidth: 'min(85vw, 460px)',
-                      height: 'auto',
-                      objectFit: 'contain',
-                      mixBlendMode: 'multiply',
-                      filter: 'drop-shadow(0px 20px 50px rgba(220, 50, 50, 0.28))',
-                      background: 'transparent',
-                      display: 'block',
-                    }}
-                  />
-                </div>
-              </div>
+                {/* Architectural Corner Accents */}
+                <div
+                  aria-hidden="true"
+                  className="absolute -top-2 -left-2 w-6 h-6 border-t-2 border-l-2 border-brand-redAccent rounded-tl-lg z-20 pointer-events-none"
+                />
+                <div
+                  aria-hidden="true"
+                  className="absolute -bottom-2 -right-2 w-6 h-6 border-b-2 border-r-2 border-brand-redAccent rounded-br-lg z-20 pointer-events-none"
+                />
 
-              {/* Floating Welcome Audio Card */}
-              {welcomeCardVisible && (
-                <div className="md:absolute md:bottom-2 md:right-0 relative mt-6 md:mt-0 z-30 w-full max-w-[340px] bg-white/95 backdrop-blur-md border border-brand-charcoalDark/10 rounded-3xl p-4 shadow-xl flex items-center gap-4 transition-all duration-300">
-                  <button
-                    type="button"
-                    onClick={() => setWelcomeCardVisible(false)}
-                    className="absolute top-2.5 right-2.5 w-6 h-6 rounded-full bg-brand-creamSecondary/70 hover:bg-brand-redAccent hover:text-brand-creamPrimary border border-brand-charcoalDark/10 flex items-center justify-center text-xs font-bold transition-all duration-200 cursor-pointer z-10"
-                    aria-label="Dismiss welcome card"
-                  >
-                    ×
-                  </button>
+                {/* Main Studio Card Frame */}
+                <div className="relative z-10 rounded-3xl border border-brand-charcoalDark/15 bg-[#f7efe6] p-5 sm:p-6 shadow-sm overflow-hidden">
+                  {/* Top geometric header bar inside frame */}
+                  <div className="flex items-center justify-between pb-3 mb-3 border-b border-brand-charcoalDark/10">
+                    <div className="flex items-center gap-2">
+                      <span className="w-2 h-2 rounded-full bg-brand-redAccent" aria-hidden="true" />
+                      <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-brand-charcoalDark/75">
+                        Developer Studio
+                      </span>
+                    </div>
+                    <span className="font-mono text-[10px] text-brand-charcoalMedium">
+                      Full-Stack &amp; AI
+                    </span>
+                  </div>
 
-                  <div className="w-14 h-14 rounded-2xl overflow-hidden bg-brand-creamSecondary/50 border border-brand-charcoalDark/5 flex-shrink-0">
+                  {/* Clean geometric grid behind illustration */}
+                  <div className="relative rounded-2xl bg-brand-creamPrimary/70 border border-brand-charcoalDark/5 p-4 flex items-center justify-center">
+                    <div
+                      aria-hidden="true"
+                      className="absolute top-3 right-3 w-12 h-12 rounded-full border border-brand-redAccent/20 pointer-events-none"
+                    />
                     <img
-                      src={`${process.env.PUBLIC_URL}/waving_avatar.png`}
-                      alt="Harshini waving"
-                      className="w-full h-full object-cover"
+                      src={`${process.env.PUBLIC_URL}/hero_illustration.png`}
+                      alt="Developer illustration representing Harshini I."
+                      className="w-full max-w-[330px] h-auto object-contain transition-transform duration-300 hover:-translate-y-1"
+                      style={{
+                        mixBlendMode: 'multiply',
+                      }}
                     />
                   </div>
 
-                  <div className="flex-1 flex flex-col">
-                    <div className="font-heading font-black text-sm text-brand-charcoalDark leading-tight mb-0.5">
-                      Hi, I’m <span className="text-brand-redAccent">Harshini I.</span>
-                    </div>
-                    <p className="text-[11px] text-brand-charcoalMedium mb-2 font-medium">
-                      Welcome to my portfolio!
-                    </p>
-
-                    <div className="flex items-center gap-3">
-                      <svg className="w-28 h-6 flex items-center" viewBox="0 0 100 30" aria-hidden="true">
-                        <rect x="5" y="10" width="4" height="10" fill="#D72638" rx="2" className={audioPlaying ? "animate-wave-bar-1" : ""} />
-                        <rect x="15" y="5" width="4" height="20" fill="#D72638" rx="2" className={audioPlaying ? "animate-wave-bar-2" : ""} />
-                        <rect x="25" y="12" width="4" height="6" fill="#D72638" rx="2" className={audioPlaying ? "animate-wave-bar-3" : ""} />
-                        <rect x="35" y="8" width="4" height="14" fill="#D72638" rx="2" className={audioPlaying ? "animate-wave-bar-4" : ""} />
-                        <rect x="45" y="3" width="4" height="24" fill="#D72638" rx="2" className={audioPlaying ? "animate-wave-bar-5" : ""} />
-                        <rect x="55" y="10" width="4" height="10" fill="#D72638" rx="2" className={audioPlaying ? "animate-wave-bar-1" : ""} />
-                        <rect x="65" y="6" width="4" height="18" fill="#D72638" rx="2" className={audioPlaying ? "animate-wave-bar-2" : ""} />
-                        <rect x="75" y="12" width="4" height="6" fill="#D72638" rx="2" className={audioPlaying ? "animate-wave-bar-3" : ""} />
-                        <rect x="85" y="8" width="4" height="14" fill="#D72638" rx="2" className={audioPlaying ? "animate-wave-bar-4" : ""} />
-                        <rect x="95" y="5" width="4" height="20" fill="#D72638" rx="2" className={audioPlaying ? "animate-wave-bar-5" : ""} />
-                      </svg>
-
-                      <button
-                        type="button"
-                        onClick={handleGreetingPlay}
-                        className="w-8 h-8 rounded-full bg-brand-redAccent hover:bg-brand-charcoalDark text-brand-creamPrimary flex items-center justify-center transition-all duration-300 cursor-pointer shadow-md flex-shrink-0"
-                        aria-label={audioPlaying ? "Stop voice greeting" : "Play voice greeting"}
-                      >
-                        <svg className="w-4 h-4 fill-current text-brand-creamPrimary" viewBox="0 0 24 24" aria-hidden="true">
-                          <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z" />
-                        </svg>
-                      </button>
-                    </div>
+                  {/* Bottom frame caption */}
+                  <div className="mt-3 pt-2.5 border-t border-brand-charcoalDark/10 flex items-center justify-between text-[11px] font-mono text-brand-charcoalMedium">
+                    <span>Coimbatore, IN</span>
+                    <span className="text-brand-charcoalDark font-semibold">Open to Remote Internships</span>
                   </div>
                 </div>
-              )}
-            </div>
-          </div>
-
-          {/* Factual Quick Summary Bar */}
-          <div className="w-full max-w-7xl mx-auto mt-16 md:mt-20 bg-brand-charcoalDark text-brand-creamPrimary rounded-3xl p-6 md:p-8 relative z-20 pointer-events-auto shadow-xl reveal-element grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            <div className="flex flex-col text-left">
-              <span className="font-mono text-[10px] uppercase tracking-widest text-brand-redAccent font-bold mb-1">
-                Education
-              </span>
-              <span className="font-heading font-bold text-base text-brand-creamPrimary">
-                2nd-Year B.E. CSE
-              </span>
-              <span className="text-xs text-white/70">KIT, Coimbatore</span>
-            </div>
-
-            <div className="flex flex-col text-left lg:border-l lg:border-brand-creamPrimary/10 lg:pl-6">
-              <span className="font-mono text-[10px] uppercase tracking-widest text-brand-redAccent font-bold mb-1">
-                Internship
-              </span>
-              <span className="font-heading font-bold text-base text-brand-creamPrimary">
-                ElevanceSkills
-              </span>
-              <span className="text-xs text-white/70">Full Stack Web Dev (2 Months)</span>
-            </div>
-
-            <div className="flex flex-col text-left lg:border-l lg:border-brand-creamPrimary/10 lg:pl-6">
-              <span className="font-mono text-[10px] uppercase tracking-widest text-brand-redAccent font-bold mb-1">
-                Recent Recognition
-              </span>
-              <span className="font-heading font-bold text-base text-brand-creamPrimary">
-                3rd Rank — Hackathon 2026
-              </span>
-              <span className="text-xs text-white/70">CareerOS AI • UnsaidTalks</span>
-            </div>
-
-            <div className="flex flex-col text-left lg:border-l lg:border-brand-creamPrimary/10 lg:pl-6">
-              <span className="font-mono text-[10px] uppercase tracking-widest text-brand-redAccent font-bold mb-1">
-                Availability
-              </span>
-              <span className="font-heading font-bold text-base text-brand-creamPrimary">
-                Remote Internships
-              </span>
-              <span className="text-xs text-white/70">SWE &amp; Full-Stack Roles</span>
+              </div>
             </div>
           </div>
         </section>
@@ -1214,126 +986,199 @@ function App() {
           </div>
         </section>
 
-        {/* Section 4: Featured Projects & In Development */}
+        {/* Section 4: Featured Projects (Charcoal Studio Feature Section) */}
         <section
           id="projects"
           ref={projectsRef}
-          className="relative text-brand-charcoalDark py-16 md:py-24 px-6 md:px-12 border-t border-brand-charcoalDark/5"
+          className="relative bg-brand-charcoalDark text-brand-creamPrimary py-16 md:py-24 px-5 sm:px-8 md:px-12 border-t border-brand-charcoalDark"
         >
-          <div className="absolute inset-0 bg-brand-creamPrimary -z-20 pointer-events-none" />
           <div className="w-full max-w-7xl mx-auto relative z-30">
-            <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 pointer-events-auto reveal-element">
+            <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
               <div className="text-left">
-                <div className="inline-flex items-center gap-2 font-mono text-xs font-bold text-brand-redAccent uppercase tracking-widest mb-4">
-                  <span>✦</span> 03 // Projects
+                <div className="inline-flex items-center gap-2 font-mono text-xs font-bold text-brand-redAccent uppercase tracking-widest mb-3">
+                  <span>✦</span> 03 // Selected Work
                 </div>
-                <h2 className="font-heading font-black text-3xl sm:text-4xl md:text-5xl tracking-tight leading-none">
+                <h2 className="font-heading font-bold text-3xl sm:text-4xl md:text-[2.75rem] tracking-tight leading-none text-brand-creamPrimary">
                   Featured Projects
                 </h2>
               </div>
-              <p className="text-brand-charcoalMedium max-w-md text-sm md:text-base mt-4 md:mt-0 text-left md:text-right">
-                Full-stack web applications, hackathon builds, internship work, and prototypes with verified links.
+              <p className="text-white/70 max-w-md text-sm md:text-base text-left md:text-right">
+                Full-stack case studies, hackathon builds, and systems engineering prototypes.
               </p>
             </div>
 
-            {/* Grid of Projects (2-column balanced grid for readability) */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 pointer-events-auto">
-              {projects.map((project, idx) => (
-                <article
-                  key={project.id}
-                  className={`glass-card-dark flex flex-col overflow-hidden rounded-3xl group border border-brand-charcoalDark/10 hover:border-brand-redAccent/50 hover:shadow-xl transition-all duration-300 bg-brand-creamSecondary/70 reveal-element ${
-                    idx % 2 === 1 ? 'reveal-delay-100' : ''
-                  }`}
-                >
-                  {/* Visual or Typographic Cover */}
-                  <div className="relative h-52 overflow-hidden w-full bg-brand-creamSecondary border-b border-brand-charcoalDark/10">
-                    {project.image ? (
-                      <img
-                        src={project.image}
-                        alt={`${project.title} preview`}
-                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                      />
-                    ) : (
-                      <div className="w-full h-full bg-brand-charcoalDark text-brand-creamPrimary p-6 flex flex-col justify-between relative overflow-hidden">
-                        <div className="absolute -right-8 -bottom-8 w-36 h-36 rounded-full bg-brand-redAccent/20 blur-xl pointer-events-none" />
-                        <div className="font-mono text-[10px] font-bold uppercase tracking-widest text-brand-redAccent">
-                          {project.coverTag || project.category}
-                        </div>
-                        <div>
-                          <div className="font-heading font-black text-2xl tracking-tight text-brand-creamPrimary leading-tight">
-                            {project.title}
-                          </div>
-                          <p className="text-xs text-white/75 mt-1 leading-snug">
-                            {project.coverSubtitle}
-                          </p>
-                        </div>
-                        <div className="flex flex-wrap gap-1.5">
-                          {project.skills.slice(0, 4).map((s) => (
-                            <span
-                              key={s}
-                              className="font-mono text-[10px] bg-white/10 text-white/90 px-2 py-0.5 rounded"
-                            >
-                              {s}
-                            </span>
-                          ))}
-                        </div>
+            {/* 1. CareerOS AI — Large Featured Case-Study Card */}
+            {(() => {
+              const careerOS = projects[0];
+              return (
+                <article className="rounded-3xl border border-white/15 bg-[#232323] hover:border-brand-redAccent/60 transition-all duration-300 hover:-translate-y-1 overflow-hidden grid grid-cols-1 lg:grid-cols-12 mb-8 shadow-xl">
+                  {/* Left Architectural Visual Cover (no repeated title, description, or tech stack) */}
+                  <div className="lg:col-span-5 bg-[#161616] border-b lg:border-b-0 lg:border-r border-white/10 p-7 sm:p-9 flex flex-col justify-between min-h-[240px]">
+                    <div className="flex items-center justify-between font-mono text-[10px] tracking-widest uppercase text-white/55">
+                      <span className="text-brand-redAccent font-bold">Case Study 01</span>
+                      <span>8-Hour Build · 2026</span>
+                    </div>
+
+                    {/* Abstract Architecture / Workflow Motif */}
+                    <div className="my-6 space-y-2.5">
+                      <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3">
+                        <span className="w-2 h-2 rounded-full bg-brand-redAccent flex-shrink-0" aria-hidden="true" />
+                        <span className="font-mono text-xs text-white/85">01 · Career Compatibility Engine</span>
                       </div>
-                    )}
+                      <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 translate-x-2">
+                        <span className="w-2 h-2 rounded-full bg-white/50 flex-shrink-0" aria-hidden="true" />
+                        <span className="font-mono text-xs text-white/85">02 · Deterministic Skill Gap Map</span>
+                      </div>
+                      <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3">
+                        <span className="w-2 h-2 rounded-full bg-white/50 flex-shrink-0" aria-hidden="true" />
+                        <span className="font-mono text-xs text-white/85">03 · Career Digital Twin &amp; Prep</span>
+                      </div>
+                    </div>
+
+                    <div className="font-mono text-[11px] text-white/50">
+                      Organised by UnsaidTalks Education
+                    </div>
                   </div>
 
-                  {/* Card Body */}
-                  <div className="p-6 md:p-7 flex-1 flex flex-col justify-between">
+                  {/* Right Case-Study Body */}
+                  <div className="lg:col-span-7 p-7 sm:p-9 flex flex-col justify-between">
                     <div>
-                      {/* Non-overlapping Badge Row */}
-                      <div className="flex flex-wrap items-center gap-2 mb-3">
-                        <span className="font-mono text-[10px] font-bold text-brand-redAccent bg-brand-creamPrimary py-1 px-2.5 rounded-full border border-brand-charcoalDark/10 tracking-wider uppercase">
-                          {project.category}
-                        </span>
-                        {project.status && (
-                          <span className="font-mono text-[10px] font-bold text-brand-creamPrimary bg-brand-redAccent py-1 px-2.5 rounded-full tracking-wide">
-                            {project.status}
-                          </span>
-                        )}
+                      <div className="inline-flex items-center gap-2 font-mono text-[11px] font-bold text-brand-creamPrimary bg-brand-redAccent px-3 py-1 rounded-full mb-4">
+                        <span>3rd Rank (2nd Runner-Up)</span>
                       </div>
 
-                      <h3 className="font-heading font-black text-xl text-brand-charcoalDark mb-2.5 group-hover:text-brand-redAccent transition-colors duration-200">
-                        {project.title}
+                      <h3 className="font-heading font-bold text-2xl sm:text-[1.75rem] text-brand-creamPrimary mb-3 tracking-tight">
+                        {careerOS.title}
                       </h3>
 
-                      <p className="text-sm text-brand-charcoalMedium leading-relaxed mb-4">
-                        {project.description}
+                      <p className="text-sm sm:text-base text-white/80 leading-relaxed mb-6">
+                        {careerOS.description}
                       </p>
 
-                      {project.achievement && (
-                        <p className="text-xs font-medium text-brand-charcoalDark bg-brand-redAccent/10 border border-brand-redAccent/20 rounded-xl p-3 mb-4">
-                          {project.achievement}
-                        </p>
-                      )}
-
-                      {/* Tech Stack Tags */}
-                      <div className="flex flex-wrap gap-1.5 mb-6">
-                        {project.skills.slice(0, 5).map((skill) => (
+                      <div className="flex flex-wrap gap-2 mb-7">
+                        {careerOS.skills.slice(0, 4).map((skill) => (
                           <span
                             key={skill}
-                            className="bg-brand-creamPrimary border border-brand-charcoalDark/10 text-brand-charcoalMedium font-mono text-[10px] py-1 px-2.5 rounded"
+                            className="font-mono text-xs bg-white/[0.07] border border-white/10 text-white/85 py-1.5 px-3 rounded-lg"
                           >
                             {skill}
                           </span>
                         ))}
-                        {project.skills.length > 5 && (
-                          <span className="bg-brand-creamPrimary border border-brand-charcoalDark/10 text-brand-redAccent font-mono text-[10px] py-1 px-2.5 rounded">
-                            +{project.skills.length - 5} more
+                        {careerOS.skills.length > 4 && (
+                          <span className="font-mono text-xs bg-white/[0.04] border border-white/10 text-brand-redAccent py-1.5 px-3 rounded-lg">
+                            +{careerOS.skills.length - 4} more
                           </span>
                         )}
                       </div>
                     </div>
 
-                    {/* Footer Actions */}
-                    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-brand-charcoalDark/10 pt-4 mt-auto">
+                    <div className="flex flex-wrap items-center justify-between gap-4 pt-5 border-t border-white/10">
+                      <button
+                        type="button"
+                        onClick={() => setActiveProject(careerOS)}
+                        className="font-mono text-xs font-bold uppercase tracking-wider text-brand-creamPrimary hover:text-brand-redAccent inline-flex items-center gap-1.5 bg-transparent border-none p-0 cursor-pointer transition-colors"
+                      >
+                        View Details <span aria-hidden="true">↗</span>
+                      </button>
+
+                      <div className="flex flex-wrap items-center gap-2.5">
+                        <a
+                          href={careerOS.github}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="font-mono text-xs font-bold uppercase tracking-wider border border-white/20 hover:border-brand-redAccent text-white hover:text-brand-redAccent py-2 px-4 rounded-xl transition-colors no-underline"
+                        >
+                          GitHub ↗
+                        </a>
+                        <a
+                          href={careerOS.demo}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="font-mono text-xs font-bold uppercase tracking-wider bg-brand-redAccent hover:bg-white hover:text-brand-charcoalDark text-brand-creamPrimary py-2 px-4 rounded-xl transition-colors no-underline"
+                        >
+                          Live Demo ↗
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              );
+            })()}
+
+            {/* 2. Two Supporting Feature Cards: StackSphere & KOSH-PRAMAAN */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-10">
+              {[
+                {
+                  project: projects[1],
+                  coverLabel: 'Case Study 02',
+                  coverSteps: ['NextAuth + OTP', 'Q&A Voting APIs', 'Social & Billing'],
+                },
+                {
+                  project: projects[3],
+                  coverLabel: 'Case Study 03',
+                  coverSteps: ['FDR Inventory', 'Mismatch Audit', 'Decision Gate'],
+                },
+              ].map(({ project, coverLabel, coverSteps }) => (
+                <article
+                  key={project.id}
+                  className="rounded-3xl border border-white/15 bg-[#232323] hover:border-brand-redAccent/60 transition-all duration-300 hover:-translate-y-1 overflow-hidden flex flex-col justify-between shadow-lg"
+                >
+                  {/* Restrained Geometric Cover (no duplicated title/description/full list) */}
+                  <div className="bg-[#161616] border-b border-white/10 p-6 flex flex-col justify-between min-h-[150px]">
+                    <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-widest text-white/55">
+                      <span className="text-brand-redAccent font-bold">{coverLabel}</span>
+                      <span>Architecture</span>
+                    </div>
+
+                    <div className="mt-5 grid grid-cols-3 gap-2">
+                      {coverSteps.map((step) => (
+                        <div
+                          key={step}
+                          className="rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-2 text-center font-mono text-[10px] text-white/80 truncate"
+                        >
+                          {step}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Supporting Card Body */}
+                  <div className="p-6 sm:p-7 flex-1 flex flex-col justify-between">
+                    <div>
+                      <span className="inline-block font-mono text-[10px] font-bold uppercase tracking-wider text-brand-redAccent bg-brand-redAccent/10 border border-brand-redAccent/30 px-3 py-1 rounded-full mb-3">
+                        {project.status}
+                      </span>
+
+                      <h3 className="font-heading font-bold text-xl sm:text-2xl text-brand-creamPrimary mb-2.5 tracking-tight">
+                        {project.title}
+                      </h3>
+
+                      <p className="text-sm text-white/75 leading-relaxed mb-5">
+                        {project.description}
+                      </p>
+
+                      <div className="flex flex-wrap gap-1.5 mb-6">
+                        {project.skills.slice(0, 4).map((skill) => (
+                          <span
+                            key={skill}
+                            className="font-mono text-[11px] bg-white/[0.07] border border-white/10 text-white/85 py-1 px-2.5 rounded-md"
+                          >
+                            {skill}
+                          </span>
+                        ))}
+                        {project.skills.length > 4 && (
+                          <span className="font-mono text-[11px] bg-white/[0.04] border border-white/10 text-brand-redAccent py-1 px-2.5 rounded-md">
+                            +{project.skills.length - 4} more
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-white/10">
                       <button
                         type="button"
                         onClick={() => setActiveProject(project)}
-                        className="text-xs font-mono font-bold uppercase tracking-wider text-brand-charcoalDark hover:text-brand-redAccent flex items-center gap-1 transition-colors duration-200 cursor-pointer bg-transparent border-none p-0"
+                        className="font-mono text-xs font-bold uppercase tracking-wider text-brand-creamPrimary hover:text-brand-redAccent inline-flex items-center gap-1 bg-transparent border-none p-0 cursor-pointer transition-colors"
                       >
                         View Details <span aria-hidden="true">↗</span>
                       </button>
@@ -1344,9 +1189,9 @@ function App() {
                             href={project.github}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="font-mono text-[10px] font-bold uppercase tracking-wider border border-brand-charcoalDark/20 hover:border-brand-redAccent text-brand-charcoalDark hover:text-brand-redAccent py-1.5 px-3 rounded-lg transition-all duration-200 no-underline"
+                            className="font-mono text-[11px] font-bold uppercase tracking-wider border border-white/20 hover:border-brand-redAccent text-white hover:text-brand-redAccent py-1.5 px-3 rounded-lg transition-colors no-underline"
                           >
-                            GitHub
+                            GitHub ↗
                           </a>
                         )}
                         {project.demo && (
@@ -1354,9 +1199,9 @@ function App() {
                             href={project.demo}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="font-mono text-[10px] font-bold uppercase tracking-wider bg-brand-redAccent text-brand-creamPrimary hover:bg-brand-charcoalDark py-1.5 px-3 rounded-lg transition-all duration-200 no-underline"
+                            className="font-mono text-[11px] font-bold uppercase tracking-wider bg-brand-redAccent hover:bg-white hover:text-brand-charcoalDark text-brand-creamPrimary py-1.5 px-3 rounded-lg transition-colors no-underline"
                           >
-                            Live Demo
+                            Live Demo ↗
                           </a>
                         )}
                       </div>
@@ -1366,29 +1211,162 @@ function App() {
               ))}
             </div>
 
-            {/* In Development Subsection: ThreadCraft 3D Studio */}
-            <div className="mt-14 pt-12 border-t border-brand-charcoalDark/10 reveal-element">
+            {/* 3. Other Projects — Compact Expandable Gallery */}
+            <div className="rounded-3xl border border-white/10 bg-[#202020] p-6 sm:p-7">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                  <h3 className="font-heading font-bold text-lg sm:text-xl text-brand-creamPrimary">
+                    More Projects Gallery
+                  </h3>
+                  <p className="text-xs sm:text-sm text-white/65 mt-0.5">
+                    Additional web platforms, datathon prototypes, and WebGL experiments.
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  aria-expanded={showMoreProjects}
+                  aria-controls="more-projects-gallery"
+                  onClick={() => setShowMoreProjects((prev) => !prev)}
+                  className="inline-flex items-center justify-center gap-2 font-mono text-xs font-bold uppercase tracking-wider bg-white/10 hover:bg-brand-redAccent text-brand-creamPrimary border border-white/15 hover:border-brand-redAccent py-2.5 px-5 rounded-xl transition-all duration-200 cursor-pointer flex-shrink-0"
+                >
+                  <span>
+                    {showMoreProjects ? 'Hide More Projects' : 'Explore More Projects (5)'}
+                  </span>
+                  <svg
+                    className={`w-4 h-4 transition-transform duration-200 ${
+                      showMoreProjects ? 'rotate-180' : ''
+                    }`}
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.5"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                  >
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </button>
+              </div>
+
+              {showMoreProjects && (
+                <div
+                  id="more-projects-gallery"
+                  className="mt-7 pt-7 border-t border-white/10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+                >
+                  {[projects[2], projects[4], projects[5], projects[6], projects[7]].map((project) => (
+                    <article
+                      key={project.id}
+                      className="group rounded-2xl border border-white/10 hover:border-brand-redAccent/60 bg-[#282828] overflow-hidden flex flex-col justify-between transition-all duration-300 hover:-translate-y-1"
+                    >
+                      <div className="h-40 w-full overflow-hidden bg-[#181818] border-b border-white/10">
+                        {project.image ? (
+                          <img
+                            src={project.image}
+                            alt={`${project.title} preview`}
+                            className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                          />
+                        ) : (
+                          <div className="w-full h-full p-5 flex flex-col justify-between">
+                            <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-brand-redAccent">
+                              WebGL Canvas
+                            </span>
+                            <div className="flex items-center gap-2">
+                              <span className="w-8 h-8 rounded-full border border-white/25 flex items-center justify-center text-xs text-white/60">
+                                ◇
+                              </span>
+                              <span className="font-mono text-xs text-white/65">
+                                Interactive 3D Geometry
+                              </span>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="p-5 flex-1 flex flex-col justify-between">
+                        <div>
+                          <span className="inline-block font-mono text-[10px] font-semibold text-brand-redAccent bg-brand-redAccent/10 border border-brand-redAccent/25 px-2.5 py-0.5 rounded-full mb-2.5">
+                            {project.status}
+                          </span>
+                          <h4 className="font-heading font-bold text-lg text-brand-creamPrimary mb-1.5">
+                            {project.title}
+                          </h4>
+                          <p className="text-xs text-white/75 leading-relaxed mb-4">
+                            {project.description}
+                          </p>
+                          <div className="flex flex-wrap gap-1.5 mb-5">
+                            {project.skills.slice(0, 4).map((skill) => (
+                              <span
+                                key={skill}
+                                className="font-mono text-[10px] bg-white/[0.06] border border-white/10 text-white/80 py-0.5 px-2 rounded"
+                              >
+                                {skill}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+
+                        <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-white/10">
+                          <button
+                            type="button"
+                            onClick={() => setActiveProject(project)}
+                            className="font-mono text-[11px] font-bold uppercase tracking-wider text-brand-creamPrimary hover:text-brand-redAccent bg-transparent border-none p-0 cursor-pointer"
+                          >
+                            View Details ↗
+                          </button>
+
+                          <div className="flex items-center gap-2">
+                            {project.github && (
+                              <a
+                                href={project.github}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="font-mono text-[10px] font-bold uppercase border border-white/20 hover:border-brand-redAccent text-white hover:text-brand-redAccent py-1 px-2.5 rounded no-underline"
+                              >
+                                GitHub
+                              </a>
+                            )}
+                            {project.demo && (
+                              <a
+                                href={project.demo}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="font-mono text-[10px] font-bold uppercase bg-brand-redAccent hover:bg-white hover:text-brand-charcoalDark text-brand-creamPrimary py-1 px-2.5 rounded no-underline"
+                              >
+                                Live Demo
+                              </a>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Preserved In Development Subsection: ThreadCraft 3D Studio */}
+            <div className="mt-14 pt-12 border-t border-white/10">
               <div className="flex flex-col md:flex-row md:items-end justify-between mb-6">
                 <div>
                   <span className="font-mono text-xs font-bold text-brand-redAccent uppercase tracking-widest block mb-2">
                     In Development
                   </span>
-                  <h3 className="font-heading font-black text-2xl md:text-3xl text-brand-charcoalDark">
+                  <h3 className="font-heading font-black text-2xl md:text-3xl text-brand-creamPrimary">
                     Personal Store Venture
                   </h3>
                 </div>
-                <p className="text-sm text-brand-charcoalMedium max-w-md mt-2 md:mt-0">
+                <p className="text-sm text-white/70 max-w-md mt-2 md:mt-0">
                   Building a customisable-product store, starting with an interactive 2D and 3D design studio.
                 </p>
               </div>
 
-              <article className="glass-card-dark rounded-3xl p-6 md:p-8 border border-brand-charcoalDark/10 bg-brand-creamSecondary/70 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+              <article className="rounded-3xl p-6 md:p-8 border border-brand-charcoalDark/10 bg-brand-creamPrimary text-brand-charcoalDark grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
                 <div className="lg:col-span-7">
                   <div className="flex flex-wrap items-center gap-2 mb-3">
-                    <span className="font-mono text-[10px] font-bold text-brand-redAccent bg-brand-creamPrimary py-1 px-2.5 rounded-full border border-brand-charcoalDark/10 uppercase tracking-wider">
+                    <span className="font-mono text-[10px] font-bold text-brand-redAccent bg-brand-creamSecondary py-1 px-2.5 rounded-full border border-brand-charcoalDark/10 uppercase tracking-wider">
                       In Development
                     </span>
-                    <span className="font-mono text-[10px] font-bold text-brand-charcoalDark bg-brand-creamPrimary py-1 px-2.5 rounded-full border border-brand-charcoalDark/10">
+                    <span className="font-mono text-[10px] font-bold text-brand-charcoalDark bg-brand-creamSecondary py-1 px-2.5 rounded-full border border-brand-charcoalDark/10">
                       Design Studio Active • Storefront Planned
                     </span>
                   </div>
@@ -1402,7 +1380,7 @@ function App() {
                   </p>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
-                    <div className="bg-brand-creamPrimary/90 border border-brand-charcoalDark/10 rounded-2xl p-4">
+                    <div className="bg-white border border-brand-charcoalDark/10 rounded-2xl p-4">
                       <div className="font-mono text-[10px] font-bold uppercase tracking-wider text-brand-redAccent mb-2">
                         Implemented Design Studio
                       </div>
@@ -1414,7 +1392,7 @@ function App() {
                       </ul>
                     </div>
 
-                    <div className="bg-brand-creamPrimary/50 border border-dashed border-brand-charcoalDark/20 rounded-2xl p-4">
+                    <div className="bg-brand-creamSecondary/60 border border-dashed border-brand-charcoalDark/20 rounded-2xl p-4">
                       <div className="font-mono text-[10px] font-bold uppercase tracking-wider text-brand-charcoalDark/70 mb-2">
                         Planned Storefront (Next Phase)
                       </div>
@@ -1427,7 +1405,7 @@ function App() {
                   </div>
                 </div>
 
-                <div className="lg:col-span-5 flex flex-col justify-between h-full bg-brand-creamPrimary/80 border border-brand-charcoalDark/10 rounded-2xl p-6">
+                <div className="lg:col-span-5 flex flex-col justify-between h-full bg-white border border-brand-charcoalDark/10 rounded-2xl p-6">
                   <div>
                     <div className="font-mono text-[10px] font-bold uppercase tracking-wider text-brand-charcoalDark mb-3">
                       Studio Stack

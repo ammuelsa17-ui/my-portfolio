@@ -272,77 +272,20 @@ body {
   animation: modal-fade-in 0.3s ease-out forwards;
 }
 
-/* Hero character floating animation */
-@keyframes float {
-  0%, 100% { transform: translateY(0px); }
-  50%       { transform: translateY(-15px); }
-}
-
-@keyframes glow-pulse {
-  0%, 100% { opacity: 0.6; transform: translate(-50%, -50%) scale(1); }
-  50%       { opacity: 1;   transform: translate(-50%, -50%) scale(1.06); }
-}
-
-@keyframes glowPulse {
-  0%, 100% { opacity: 0.85; transform: translate(-50%, -50%) scale(1); }
-  50%       { opacity: 1;   transform: translate(-50%, -50%) scale(1.08); }
-}
-
-@keyframes shadow-pulse {
-  0%, 100% { opacity: 0.18; transform: scaleX(1); }
-  50%       { opacity: 0.10; transform: scaleX(0.85); }
-}
-
-/* Hero image wrapper — holds the ::before red glow circle */
-.hero-image-wrapper {
-  position: relative;
-  overflow: visible;
-}
-
-.hero-image-wrapper::before {
-  content: '';
-  position: absolute;
-  width: 420px;
-  height: 420px;
-  background: radial-gradient(
-    circle,
-    rgba(220, 50, 50, 0.32) 0%,
-    rgba(255, 130, 130, 0.14) 40%,
-    rgba(255, 150, 150, 0.05) 60%,
-    transparent 75%
-  );
-  border-radius: 50%;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  z-index: 0;
-  pointer-events: none;
-  animation: glow-pulse 3s ease-in-out infinite;
-}
-
-@media (min-width: 768px) {
-  .hero-image-wrapper::before {
-    width: 500px;
-    height: 500px;
+/* Subtle Hero studio entrance (short, non-looping) */
+@keyframes studio-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 
-/* Hero image — blends into cream background, floats gently */
-.hero-image {
-  mix-blend-mode: multiply;
-  background: transparent;
-  filter: drop-shadow(0 10px 30px rgba(200, 50, 50, 0.2));
-  border: none;
-  border-radius: 0;
-  box-shadow: none;
-  position: relative;
-  z-index: 1;
-  animation: float 3s ease-in-out infinite;
-}
-
-/* Ground contact shadow beneath the floating character */
-.hero-ground-shadow {
-  animation: shadow-pulse 3s ease-in-out infinite;
+.animate-studio-enter {
+  animation: studio-enter 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 /* Reduced motion support */
