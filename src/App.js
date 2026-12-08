@@ -182,10 +182,32 @@ function App() {
 
   const handleCopyEmail = async () => {
     try {
-      await navigator.clipboard.writeText(CONTACT_EMAIL);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(CONTACT_EMAIL);
+      } else {
+        throw new Error('Clipboard API unavailable');
+      }
       setCopiedEmail(true);
       setTimeout(() => setCopiedEmail(false), 3000);
     } catch {
+      try {
+        const textarea = document.createElement('textarea');
+        textarea.value = CONTACT_EMAIL;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        const copied = document.execCommand('copy');
+        document.body.removeChild(textarea);
+        if (copied) {
+          setCopiedEmail(true);
+          setTimeout(() => setCopiedEmail(false), 3000);
+          return;
+        }
+      } catch {
+        // Ignore fallback failure
+      }
       setCopiedEmail(false);
     }
   };
@@ -798,40 +820,40 @@ function App() {
         <section
           id="about"
           ref={aboutRef}
-          className="relative text-brand-charcoalDark py-16 md:py-24 px-6 md:px-12 overflow-hidden border-t border-brand-charcoalDark/5"
+          className="relative bg-brand-creamPrimary text-brand-charcoalDark py-16 md:py-24 px-5 sm:px-8 md:px-12 border-t border-brand-charcoalDark/10"
         >
-          <div className="absolute inset-0 bg-brand-creamPrimary -z-20 pointer-events-none" />
-          <div className="absolute inset-0 grid-pattern-dark grid-mask opacity-30 -z-20 pointer-events-none" />
-
-          <div className="w-full max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 relative z-30">
+          <div className="w-full max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
             {/* Left Column Introduction */}
-            <div className="lg:col-span-6 text-left pointer-events-auto flex flex-col justify-start reveal-element">
-              <div className="flex items-center gap-2 font-mono text-xs font-bold text-brand-redAccent uppercase tracking-widest mb-4">
+            <div className="lg:col-span-6 text-left">
+              <div className="inline-flex items-center gap-2 font-mono text-xs font-bold text-brand-redAccent uppercase tracking-widest mb-3">
                 <span>✦</span> 01 // About
               </div>
-              <h2 className="font-heading font-black text-3xl sm:text-4xl md:text-5xl tracking-tight leading-tight mb-6 text-brand-charcoalDark">
+              <h2 className="font-heading font-bold text-3xl sm:text-4xl tracking-tight leading-tight mb-6 text-brand-charcoalDark">
                 Focused on practical software &amp; steady fundamentals
               </h2>
-              <p className="text-brand-charcoalMedium text-base md:text-lg leading-relaxed mb-5">
-                I’m Harshini I., a second-year Computer Science and Engineering student at Karpagam Institute of Technology (KIT), Coimbatore, with a strong interest in software engineering and full-stack web development.
-              </p>
-              <p className="text-brand-charcoalMedium text-base md:text-lg leading-relaxed mb-5">
-                I enjoy building practical web applications using React, Next.js, TypeScript, and backend APIs—turning ideas into structured, working interfaces during hackathons, coursework, and my internship.
-              </p>
-              <p className="text-brand-charcoalMedium text-base md:text-lg leading-relaxed">
-                Alongside project development, I’m currently learning Data Structures and Algorithms in C++ and strengthening my core computer science fundamentals. I’m open to remote internship and collaboration opportunities.
-              </p>
+              <div className="space-y-4 text-brand-charcoalMedium text-base leading-relaxed">
+                <p>
+                  I’m Harshini I., a second-year Computer Science and Engineering student at Karpagam Institute of Technology (KIT), Coimbatore, with a strong interest in software engineering and full-stack web development.
+                </p>
+                <p>
+                  I enjoy building practical web applications using React, Next.js, TypeScript, and backend APIs—turning ideas into structured, working interfaces during hackathons, coursework, and my internship.
+                </p>
+                <p>
+                  Alongside project development, I’m currently learning Data Structures and Algorithms in C++ and strengthening my core computer science fundamentals. I’m open to remote internship and collaboration opportunities.
+                </p>
+              </div>
             </div>
 
-            {/* Right Column How I Work */}
-            <div className="lg:col-span-6 pointer-events-auto relative flex flex-col justify-center items-center py-4">
-              <div className="flex flex-col gap-6 w-full relative z-10">
-                <div className="glass-card-dark p-6 md:p-7 border border-brand-charcoalDark/10 hover:border-brand-redAccent/30 transition-all duration-300 reveal-element">
-                  <div className="flex items-center justify-between gap-2 mb-2">
-                    <h3 className="font-heading font-black text-lg md:text-xl text-brand-charcoalDark">
-                      01. Scope &amp; Design
+            {/* Right Column: Clean Numbered Studio Process Rows */}
+            <div className="lg:col-span-6 flex flex-col divide-y divide-brand-charcoalDark/10 border-y border-brand-charcoalDark/10">
+              <div className="py-5 flex items-start gap-5">
+                <span className="font-mono text-xs font-bold text-brand-redAccent pt-1 flex-shrink-0">01</span>
+                <div>
+                  <div className="flex flex-wrap items-center gap-2.5 mb-1.5">
+                    <h3 className="font-heading font-bold text-lg text-brand-charcoalDark">
+                      Scope &amp; Design
                     </h3>
-                    <span className="text-[10px] font-mono font-bold text-brand-redAccent py-1 px-2.5 bg-brand-redAccent/10 rounded-full">
+                    <span className="text-[10px] font-mono font-semibold text-brand-charcoalMedium bg-brand-creamSecondary border border-brand-charcoalDark/10 px-2.5 py-0.5 rounded-full">
                       Planning
                     </span>
                   </div>
@@ -839,13 +861,16 @@ function App() {
                     Breaking user problems into clear screens, data models, and manageable milestones before writing code.
                   </p>
                 </div>
+              </div>
 
-                <div className="glass-card-dark p-6 md:p-7 border border-brand-charcoalDark/10 hover:border-brand-redAccent/30 transition-all duration-300 reveal-element reveal-delay-100">
-                  <div className="flex items-center justify-between gap-2 mb-2">
-                    <h3 className="font-heading font-black text-lg md:text-xl text-brand-charcoalDark">
-                      02. Full-Stack Implementation
+              <div className="py-5 flex items-start gap-5">
+                <span className="font-mono text-xs font-bold text-brand-redAccent pt-1 flex-shrink-0">02</span>
+                <div>
+                  <div className="flex flex-wrap items-center gap-2.5 mb-1.5">
+                    <h3 className="font-heading font-bold text-lg text-brand-charcoalDark">
+                      Full-Stack Implementation
                     </h3>
-                    <span className="text-[10px] font-mono font-bold bg-brand-redAccent text-brand-creamPrimary py-1 px-2.5 rounded-full">
+                    <span className="text-[10px] font-mono font-semibold text-brand-creamPrimary bg-brand-redAccent px-2.5 py-0.5 rounded-full">
                       Building
                     </span>
                   </div>
@@ -853,13 +878,16 @@ function App() {
                     Building responsive React and Next.js interfaces connected to REST APIs, PostgreSQL/Supabase databases, and structured AI workflows.
                   </p>
                 </div>
+              </div>
 
-                <div className="glass-card-dark p-6 md:p-7 border border-brand-charcoalDark/10 hover:border-brand-redAccent/30 transition-all duration-300 reveal-element reveal-delay-200">
-                  <div className="flex items-center justify-between gap-2 mb-2">
-                    <h3 className="font-heading font-black text-lg md:text-xl text-brand-charcoalDark">
-                      03. Review &amp; Deployment
+              <div className="py-5 flex items-start gap-5">
+                <span className="font-mono text-xs font-bold text-brand-redAccent pt-1 flex-shrink-0">03</span>
+                <div>
+                  <div className="flex flex-wrap items-center gap-2.5 mb-1.5">
+                    <h3 className="font-heading font-bold text-lg text-brand-charcoalDark">
+                      Review &amp; Deployment
                     </h3>
-                    <span className="text-[10px] font-mono font-bold text-brand-redAccent py-1 px-2.5 bg-brand-redAccent/10 rounded-full">
+                    <span className="text-[10px] font-mono font-semibold text-brand-charcoalMedium bg-brand-creamSecondary border border-brand-charcoalDark/10 px-2.5 py-0.5 rounded-full">
                       Shipping
                     </span>
                   </div>
@@ -872,50 +900,42 @@ function App() {
           </div>
         </section>
 
-        {/* Section 3: Technical Skills & Learning in Public */}
+        {/* Section 3: Technical Skills & Ongoing Focus */}
         <section
           id="skills"
           ref={skillsRef}
-          className="relative text-brand-charcoalDark py-16 md:py-24 px-6 md:px-12 border-t border-brand-charcoalDark/5"
+          className="relative bg-brand-creamPrimary text-brand-charcoalDark py-16 md:py-20 px-5 sm:px-8 md:px-12 border-t border-brand-charcoalDark/10"
         >
-          <div className="absolute inset-0 bg-brand-creamPrimary -z-20 pointer-events-none" />
-
-          <div className="w-full max-w-7xl mx-auto relative z-30">
-            <div className="text-left mb-12 pointer-events-auto reveal-element">
-              <div className="inline-flex items-center gap-2 font-mono text-xs font-bold text-brand-redAccent uppercase tracking-widest mb-4">
-                <span>✦</span> 02 // Skills
+          <div className="w-full max-w-7xl mx-auto">
+            <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4">
+              <div className="text-left">
+                <div className="inline-flex items-center gap-2 font-mono text-xs font-bold text-brand-redAccent uppercase tracking-widest mb-3">
+                  <span>✦</span> 02 // Skills
+                </div>
+                <h2 className="font-heading font-bold text-3xl sm:text-4xl tracking-tight leading-none">
+                  Technical Skills
+                </h2>
               </div>
-              <h2 className="font-heading font-black text-3xl sm:text-4xl md:text-5xl tracking-tight leading-none mb-4">
-                Technical Skills
-              </h2>
-              <p className="text-brand-charcoalMedium max-w-xl text-base md:text-lg">
-                Languages, frameworks, databases, and tools I use across coursework, hackathons, and full-stack projects.
+              <p className="text-brand-charcoalMedium max-w-md text-sm md:text-base text-left md:text-right">
+                Languages, frameworks, databases, and tools used across coursework, hackathons, and full-stack projects.
               </p>
             </div>
 
-            {/* Skills Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8 pointer-events-auto">
-              {skillCategories.map((category, idx) => (
+            {/* Compact Organized Skill Groups */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              {skillCategories.map((category) => (
                 <div
                   key={category.title}
-                  className={`glass-card-dark border-l-4 border-l-brand-charcoalDark/20 hover:border-l-brand-redAccent p-6 transition-all duration-300 group/skill reveal-element ${
-                    idx === 0 ? '' : idx === 1 ? 'reveal-delay-75' : idx === 2 ? 'reveal-delay-150' : 'reveal-delay-200'
-                  }`}
+                  className="bg-white border border-brand-charcoalDark/10 border-t-2 border-t-brand-charcoalDark hover:border-t-brand-redAccent rounded-2xl p-5 transition-colors duration-200"
                 >
-                  <h3 className="font-heading font-extrabold text-sm md:text-base text-brand-charcoalDark uppercase mb-5 tracking-tight flex items-center justify-between gap-2">
-                    <span>{category.title}</span>
-                    <span
-                      aria-hidden="true"
-                      className="text-xs font-mono font-bold text-brand-redAccent/50 group-hover/skill:text-brand-redAccent transition-colors duration-300 flex-shrink-0"
-                    >
-                      ✦
-                    </span>
+                  <h3 className="font-heading font-bold text-sm uppercase tracking-wider text-brand-charcoalDark mb-4">
+                    {category.title}
                   </h3>
-                  <div className="flex flex-wrap gap-2">
+                  <div className="flex flex-wrap gap-1.5">
                     {category.skills.map((skill) => (
                       <span
                         key={skill}
-                        className="bg-brand-creamPrimary border border-brand-charcoalDark/10 text-brand-charcoalDark font-mono text-xs font-medium py-1.5 px-3 rounded-lg"
+                        className="bg-brand-creamPrimary border border-brand-charcoalDark/10 text-brand-charcoalDark font-mono text-xs font-medium py-1 px-2.5 rounded-md"
                       >
                         {skill}
                       </span>
@@ -923,65 +943,6 @@ function App() {
                   </div>
                 </div>
               ))}
-            </div>
-
-            {/* Currently Learning & Learning in Public */}
-            <div className="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-6 reveal-element">
-              <div className="lg:col-span-6 glass-card-dark border border-brand-charcoalDark/10 p-6 md:p-7 flex flex-col justify-between gap-4">
-                <div>
-                  <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-brand-redAccent block mb-1.5">
-                    Currently Learning
-                  </span>
-                  <p className="text-sm md:text-base text-brand-charcoalDark font-semibold mb-2">
-                    Data Structures &amp; Algorithms in C++ and core CS fundamentals
-                  </p>
-                  <p className="text-xs md:text-sm text-brand-charcoalMedium leading-relaxed">
-                    Building consistency with algorithmic problem-solving alongside foundational computer science coursework.
-                  </p>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  {["DSA in C++", "Object-Oriented Programming", "DBMS", "Operating Systems"].map((topic) => (
-                    <span
-                      key={topic}
-                      className="font-mono text-xs bg-brand-redAccent/10 text-brand-redAccent border border-brand-redAccent/20 py-1.5 px-3 rounded-lg font-semibold"
-                    >
-                      {topic}
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              <div className="lg:col-span-6 glass-card-dark border border-brand-charcoalDark/10 p-6 md:p-7 flex flex-col justify-between gap-4 bg-brand-creamSecondary/60">
-                <div>
-                  <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-                    <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-brand-redAccent">
-                      Learning in Public
-                    </span>
-                    <span className="font-mono text-[10px] font-semibold bg-brand-creamPrimary border border-brand-charcoalDark/10 text-brand-charcoalMedium px-2.5 py-0.5 rounded-full">
-                      Ongoing Practice Repo
-                    </span>
-                  </div>
-                  <h3 className="font-heading font-black text-lg md:text-xl text-brand-charcoalDark mb-2">
-                    DSA Journey
-                  </h3>
-                  <p className="text-xs md:text-sm text-brand-charcoalMedium leading-relaxed">
-                    Documenting my progress as I learn data structures and algorithms in C++ and practise problem-solving.
-                  </p>
-                </div>
-                <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-brand-charcoalDark/10">
-                  <span className="font-mono text-[11px] text-brand-charcoalMedium">
-                    Focus: C++ • Arrays, Trees, Graphs &amp; DP
-                  </span>
-                  <a
-                    href="https://github.com/ammuelsa17-ui/DSA-Journey"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-mono text-xs font-bold uppercase tracking-wider text-brand-redAccent hover:underline no-underline"
-                  >
-                    View Repository ↗
-                  </a>
-                </div>
-              </div>
             </div>
           </div>
         </section>
@@ -1344,43 +1305,351 @@ function App() {
               )}
             </div>
 
-            {/* Preserved In Development Subsection: ThreadCraft 3D Studio */}
-            <div className="mt-14 pt-12 border-t border-white/10">
-              <div className="flex flex-col md:flex-row md:items-end justify-between mb-6">
-                <div>
-                  <span className="font-mono text-xs font-bold text-brand-redAccent uppercase tracking-widest block mb-2">
-                    In Development
-                  </span>
-                  <h3 className="font-heading font-black text-2xl md:text-3xl text-brand-creamPrimary">
-                    Personal Store Venture
-                  </h3>
+          </div>
+        </section>
+
+        {/* Section 5: Internship Experience (Timeline + Compact Document Strip) */}
+        <section
+          id="internship"
+          ref={internshipRef}
+          className="relative bg-brand-creamPrimary text-brand-charcoalDark py-16 md:py-24 px-5 sm:px-8 md:px-12 border-t border-brand-charcoalDark/10"
+        >
+          <div className="w-full max-w-7xl mx-auto">
+            <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
+              <div className="text-left">
+                <div className="inline-flex items-center gap-2 font-mono text-xs font-bold text-brand-redAccent uppercase tracking-widest mb-3">
+                  <span>✦</span> 04 // Experience
                 </div>
-                <p className="text-sm text-white/70 max-w-md mt-2 md:mt-0">
-                  Building a customisable-product store, starting with an interactive 2D and 3D design studio.
-                </p>
+                <h2 className="font-heading font-bold text-3xl sm:text-4xl tracking-tight leading-none">
+                  Internship Experience
+                </h2>
+              </div>
+              <p className="text-brand-charcoalMedium max-w-md text-sm md:text-base text-left md:text-right">
+                Full-stack internship at ElevanceSkills with verified certificate, recommendation letter, and experience letter.
+              </p>
+            </div>
+
+            {/* Timeline Entry */}
+            <div className="relative pl-6 sm:pl-9 border-l-2 border-brand-charcoalDark/15">
+              <span
+                aria-hidden="true"
+                className="absolute -left-[7px] top-2 w-3 h-3 rounded-full bg-brand-redAccent ring-4 ring-brand-creamPrimary"
+              />
+
+              <div className="bg-white border border-brand-charcoalDark/10 rounded-3xl p-6 sm:p-8 shadow-sm">
+                <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 pb-5 border-b border-brand-charcoalDark/10">
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2 mb-2">
+                      <span className="font-mono text-[10px] font-bold text-brand-redAccent bg-brand-redAccent/10 px-2.5 py-0.5 rounded-full uppercase tracking-wider">
+                        Full Stack Web Development
+                      </span>
+                      <span className="font-mono text-[10px] font-bold text-emerald-900 bg-emerald-100 px-2.5 py-0.5 rounded-full uppercase tracking-wider">
+                        Completed
+                      </span>
+                    </div>
+                    <h3 className="font-heading font-bold text-2xl sm:text-3xl text-brand-charcoalDark">
+                      ElevanceSkills
+                    </h3>
+                  </div>
+                  <div className="font-mono text-xs text-brand-charcoalMedium sm:text-right">
+                    June 12, 2026 – August 12, 2026 (2 Months)
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 pt-6">
+                  <div className="lg:col-span-7 text-left">
+                    <ul className="list-disc pl-5 space-y-2.5 text-sm md:text-base text-brand-charcoalMedium leading-relaxed mb-6">
+                      <li>
+                        Built <strong className="text-brand-charcoalDark font-semibold">StackSphere</strong>, a community developer Q&amp;A and social interaction platform using Next.js, TypeScript, Tailwind CSS, NextAuth.js, and MongoDB.
+                      </li>
+                      <li>
+                        Implemented authentication flows (registration, phone OTP, password reset, login history), Q&amp;A voting/comment APIs, social feeds, and Razorpay/Stripe subscription routes.
+                      </li>
+                      <li>
+                        Collaborated under structured delivery timelines and received a formal Experience Letter and Letter of Recommendation.
+                      </li>
+                    </ul>
+
+                    <div className="flex flex-wrap items-center gap-3">
+                      {stackSphereProject && (
+                        <button
+                          type="button"
+                          onClick={() => setActiveProject(stackSphereProject)}
+                          className="font-mono text-xs font-bold uppercase tracking-wider bg-brand-redAccent text-brand-creamPrimary hover:bg-brand-charcoalDark py-2.5 px-4 rounded-xl transition-colors cursor-pointer"
+                        >
+                          Inspect StackSphere Details ↗
+                        </button>
+                      )}
+                      <a
+                        href="https://github.com/ammuelsa17-ui/StackSphere"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-mono text-xs font-bold uppercase tracking-wider bg-brand-creamPrimary border border-brand-charcoalDark/20 hover:border-brand-redAccent text-brand-charcoalDark hover:text-brand-redAccent py-2.5 px-4 rounded-xl transition-colors no-underline"
+                      >
+                        StackSphere Repository ↗
+                      </a>
+                    </div>
+                  </div>
+
+                  {/* Recommendation Excerpt */}
+                  <div className="lg:col-span-5 bg-brand-creamPrimary border border-brand-charcoalDark/10 rounded-2xl p-5 flex flex-col justify-between">
+                    <div>
+                      <div className="font-mono text-[10px] font-bold text-brand-redAccent uppercase tracking-widest mb-2.5">
+                        ✦ Recommendation Excerpt
+                      </div>
+                      <blockquote className="text-xs md:text-sm text-brand-charcoalDark italic leading-relaxed">
+                        “What truly stood out was Harshini Ilakkiya’s commitment to excellence and continuous improvement. His/Her curiosity, perseverance, and enthusiasm to take initiative made a lasting impact on our projects and team culture. I wholeheartedly recommend Harshini Ilakkiya.”
+                      </blockquote>
+                    </div>
+                    <div className="mt-4 pt-3 border-t border-brand-charcoalDark/10 text-right">
+                      <span className="block font-heading font-bold text-xs text-brand-charcoalDark">— Jay Kumar</span>
+                      <span className="font-mono text-[10px] text-brand-charcoalMedium">Chief Human Resources Officer, ElevanceSkills</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Compact Verified Document Actions */}
+                <div className="mt-8 pt-6 border-t border-brand-charcoalDark/10">
+                  <div className="font-mono text-xs font-bold uppercase tracking-wider text-brand-charcoalDark mb-4">
+                    Verified Internship Documents
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    {internshipDocuments.map((doc) => (
+                      <div
+                        key={doc.id}
+                        className="group bg-brand-creamPrimary/70 border border-brand-charcoalDark/10 hover:border-brand-redAccent/50 rounded-2xl p-4 flex items-center gap-3.5 transition-all duration-200"
+                      >
+                        <div className="w-14 h-16 rounded-lg bg-white border border-brand-charcoalDark/10 overflow-hidden flex-shrink-0 p-1">
+                          <img
+                            src={doc.image}
+                            alt={doc.title}
+                            className="w-full h-full object-contain"
+                          />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <div className="font-mono text-[10px] font-semibold text-brand-redAccent uppercase tracking-wider truncate">
+                            {doc.category}
+                          </div>
+                          <div className="font-heading font-bold text-sm text-brand-charcoalDark leading-snug mt-0.5 mb-2">
+                            {doc.title}
+                          </div>
+                          <div className="flex items-center gap-3">
+                            <button
+                              type="button"
+                              onClick={() => setActiveDocument(doc)}
+                              className="font-mono text-[11px] font-bold text-brand-charcoalDark hover:text-brand-redAccent bg-transparent border-none p-0 cursor-pointer"
+                            >
+                              Inspect ↗
+                            </button>
+                            <a
+                              href={doc.pdf}
+                              download
+                              className="font-mono text-[11px] font-bold text-brand-redAccent hover:underline no-underline"
+                            >
+                              PDF ↓
+                            </a>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Section 6: Achievements & Certifications (Charcoal Feature Ledger) */}
+        <section
+          id="achievements"
+          ref={achievementsRef}
+          className="relative bg-brand-charcoalDark text-brand-creamPrimary py-16 md:py-24 px-5 sm:px-8 md:px-12 border-t border-brand-charcoalDark"
+        >
+          <div className="w-full max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+            <div className="lg:col-span-4 text-left">
+              <div className="inline-flex items-center gap-2 font-mono text-xs font-bold text-brand-redAccent uppercase tracking-widest mb-3">
+                <span>✦</span> 05 // Recognition
+              </div>
+              <h2 className="font-heading font-bold text-3xl sm:text-4xl tracking-tight leading-tight text-brand-creamPrimary mb-4">
+                Achievements &amp; Credentials
+              </h2>
+              <p className="text-white/70 text-sm md:text-base leading-relaxed">
+                Hackathon placements, mentorship credentials, and national open-source participation.
+              </p>
+            </div>
+
+            <div className="lg:col-span-8 rounded-3xl border border-white/15 bg-[#232323] divide-y divide-white/10">
+              {/* Row 1: CareerOS AI 3rd Rank */}
+              <div className="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <div className="flex flex-wrap items-center gap-2 mb-1.5">
+                    <span className="font-mono text-[10px] font-bold uppercase tracking-wider bg-brand-redAccent text-brand-creamPrimary px-2.5 py-0.5 rounded-full">
+                      3rd Rank · 2nd Runner-Up
+                    </span>
+                    <span className="font-mono text-[11px] text-white/55">2026</span>
+                  </div>
+                  <h3 className="font-heading font-bold text-lg text-brand-creamPrimary">
+                    AI-Powered Career Development Hackathon — CareerOS AI
+                  </h3>
+                  <p className="text-xs sm:text-sm text-white/75 mt-1">
+                    Built CareerOS AI during an 8-hour challenge organised by UnsaidTalks Education.
+                  </p>
+                </div>
+                <span className="font-mono text-xs text-white/70 flex-shrink-0">
+                  UnsaidTalks Education
+                </span>
               </div>
 
-              <article className="rounded-3xl p-6 md:p-8 border border-brand-charcoalDark/10 bg-brand-creamPrimary text-brand-charcoalDark grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-                <div className="lg:col-span-7">
-                  <div className="flex flex-wrap items-center gap-2 mb-3">
-                    <span className="font-mono text-[10px] font-bold text-brand-redAccent bg-brand-creamSecondary py-1 px-2.5 rounded-full border border-brand-charcoalDark/10 uppercase tracking-wider">
-                      In Development
+              {/* Row 2: Certificate of Excellence */}
+              <div className="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <div className="flex flex-wrap items-center gap-2 mb-1.5">
+                    <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-brand-redAccent bg-brand-redAccent/10 border border-brand-redAccent/30 px-2.5 py-0.5 rounded-full">
+                      Mentorship Credential
                     </span>
-                    <span className="font-mono text-[10px] font-bold text-brand-charcoalDark bg-brand-creamSecondary py-1 px-2.5 rounded-full border border-brand-charcoalDark/10">
-                      Design Studio Active • Storefront Planned
+                    <span className="font-mono text-[11px] text-white/55">5 December 2026</span>
+                  </div>
+                  <h3 className="font-heading font-bold text-lg text-brand-creamPrimary">
+                    Certificate of Excellence
+                  </h3>
+                  <p className="text-xs sm:text-sm text-white/75 mt-1">
+                    UnsaidTalks Mentorship Program — Starter · Credential ID:{' '}
+                    <span className="font-mono text-brand-creamPrimary font-semibold">C30A739C6AB6</span>
+                  </p>
+                </div>
+                <span className="font-mono text-xs text-white/70 flex-shrink-0">
+                  UnsaidTalks
+                </span>
+              </div>
+
+              {/* Row 3: Mastermind 2K26 */}
+              <div className="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <div className="flex flex-wrap items-center gap-2 mb-1.5">
+                    <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-brand-redAccent bg-brand-redAccent/10 border border-brand-redAccent/30 px-2.5 py-0.5 rounded-full">
+                      1st Prize
+                    </span>
+                    <span className="font-mono text-[11px] text-white/55">2026</span>
+                  </div>
+                  <h3 className="font-heading font-bold text-lg text-brand-creamPrimary">
+                    Mastermind 2K26 Winner
+                  </h3>
+                  <p className="text-xs sm:text-sm text-white/75 mt-1">
+                    Placed 1st among first-year teams for building a campus student/faculty portal prototype.
+                  </p>
+                </div>
+                <span className="font-mono text-xs text-white/70 flex-shrink-0">
+                  KIT, Coimbatore
+                </span>
+              </div>
+
+              {/* Row 4: Hackversa */}
+              <div className="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <div className="flex flex-wrap items-center gap-2 mb-1.5">
+                    <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-brand-redAccent bg-brand-redAccent/10 border border-brand-redAccent/30 px-2.5 py-0.5 rounded-full">
+                      2nd Prize
+                    </span>
+                    <span className="font-mono text-[11px] text-white/55">2026</span>
+                  </div>
+                  <h3 className="font-heading font-bold text-lg text-brand-creamPrimary">
+                    Hackversa Runner-Up
+                  </h3>
+                  <p className="text-xs sm:text-sm text-white/75 mt-1">
+                    Placed 2nd in an open hackathon competition across all academic years.
+                  </p>
+                </div>
+                <span className="font-mono text-xs text-white/70 flex-shrink-0">
+                  KIT, Coimbatore
+                </span>
+              </div>
+
+              {/* Row 5: OOSC 4.0 */}
+              <div className="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <div className="flex flex-wrap items-center gap-2 mb-1.5">
+                    <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-brand-redAccent bg-brand-redAccent/10 border border-brand-redAccent/30 px-2.5 py-0.5 rounded-full">
+                      National Hackathon
+                    </span>
+                    <span className="font-mono text-[11px] text-white/55">2026</span>
+                  </div>
+                  <h3 className="font-heading font-bold text-lg text-brand-creamPrimary">
+                    OOSC 4.0 Hackathon Participant
+                  </h3>
+                  <p className="text-xs sm:text-sm text-white/75 mt-1">
+                    Opportunity Open Source Conference (OOSC) 4.0 via Unstop.
+                  </p>
+                </div>
+                <div className="flex sm:flex-col sm:items-end items-center gap-2 flex-shrink-0">
+                  <span className="font-mono text-xs text-white/70">IIIT Allahabad</span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setActiveDocument({
+                        id: 'oosc',
+                        title: 'OOSC 4.0 Hackathon — Certificate of Participation',
+                        category: 'NATIONAL HACKATHON',
+                        issuer: 'IIIT Allahabad & Unstop',
+                        signee: 'OOSC 4.0 Organizing Team',
+                        date: '2026',
+                        tenure: 'OOSC 4.0 Hackathon',
+                        docId: 'Unstop Verified',
+                        image: `${process.env.PUBLIC_URL}/oosc_certificate.jpg`,
+                        pdf: `${process.env.PUBLIC_URL}/oosc_certificate.jpg`,
+                        description:
+                          'Officially certifies that Harshini Ilakkiya from Karpagam Institute of Technology (KIT), Coimbatore participated in the OOSC 4.0 Hackathon of Opportunity Open Source Conference (OOSC) 4.0 organized by Indian Institute of Information Technology (IIIT), Allahabad.',
+                      })
+                    }
+                    className="font-mono text-xs font-bold text-brand-redAccent hover:underline cursor-pointer bg-transparent border-none p-0"
+                  >
+                    Inspect Certificate ↗
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Section 7: Currently Building & Learning in Public */}
+        <section className="relative bg-brand-creamPrimary text-brand-charcoalDark py-16 md:py-24 px-5 sm:px-8 md:px-12 border-t border-brand-charcoalDark/10">
+          <div className="w-full max-w-7xl mx-auto">
+            <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4">
+              <div>
+                <div className="inline-flex items-center gap-2 font-mono text-xs font-bold text-brand-redAccent uppercase tracking-widest mb-3">
+                  <span>✦</span> 06 // Ongoing Studio
+                </div>
+                <h2 className="font-heading font-bold text-3xl sm:text-4xl tracking-tight leading-none">
+                  Currently Building &amp; Learning
+                </h2>
+              </div>
+              <p className="text-brand-charcoalMedium max-w-md text-sm md:text-base text-left md:text-right">
+                An active personal store venture in development alongside consistent C++ DSA practice.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+              {/* Currently Building: ThreadCraft 3D Studio */}
+              <article className="lg:col-span-7 rounded-3xl p-6 sm:p-8 border border-brand-charcoalDark/15 bg-white shadow-sm flex flex-col justify-between">
+                <div>
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <span className="font-mono text-[10px] font-bold text-brand-redAccent uppercase tracking-widest">
+                      Currently Building · Store Venture
+                    </span>
+                    <span className="font-mono text-[10px] font-bold text-brand-creamPrimary bg-brand-redAccent px-2.5 py-0.5 rounded-full">
+                      In Development
                     </span>
                   </div>
 
-                  <h4 className="font-heading font-black text-2xl text-brand-charcoalDark mb-3">
+                  <h3 className="font-heading font-bold text-2xl text-brand-charcoalDark mb-2.5">
                     {threadcraftVenture.title}
-                  </h4>
+                  </h3>
 
-                  <p className="text-sm md:text-base text-brand-charcoalMedium leading-relaxed mb-4">
+                  <p className="text-sm sm:text-base text-brand-charcoalMedium leading-relaxed mb-5">
                     {threadcraftVenture.description}
                   </p>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
-                    <div className="bg-white border border-brand-charcoalDark/10 rounded-2xl p-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+                    <div className="bg-brand-creamPrimary border border-brand-charcoalDark/10 rounded-2xl p-4">
                       <div className="font-mono text-[10px] font-bold uppercase tracking-wider text-brand-redAccent mb-2">
                         Implemented Design Studio
                       </div>
@@ -1392,8 +1661,8 @@ function App() {
                       </ul>
                     </div>
 
-                    <div className="bg-brand-creamSecondary/60 border border-dashed border-brand-charcoalDark/20 rounded-2xl p-4">
-                      <div className="font-mono text-[10px] font-bold uppercase tracking-wider text-brand-charcoalDark/70 mb-2">
+                    <div className="bg-brand-creamSecondary/50 border border-dashed border-brand-charcoalDark/25 rounded-2xl p-4">
+                      <div className="font-mono text-[10px] font-bold uppercase tracking-wider text-brand-charcoalDark/75 mb-2">
                         Planned Storefront (Next Phase)
                       </div>
                       <ul className="list-disc pl-4 space-y-1 text-xs text-brand-charcoalMedium">
@@ -1405,545 +1674,188 @@ function App() {
                   </div>
                 </div>
 
-                <div className="lg:col-span-5 flex flex-col justify-between h-full bg-white border border-brand-charcoalDark/10 rounded-2xl p-6">
-                  <div>
-                    <div className="font-mono text-[10px] font-bold uppercase tracking-wider text-brand-charcoalDark mb-3">
-                      Studio Stack
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-brand-charcoalDark/10">
+                  <button
+                    type="button"
+                    onClick={() => setActiveProject(threadcraftVenture)}
+                    className="font-mono text-xs font-bold uppercase tracking-wider text-brand-charcoalDark hover:text-brand-redAccent bg-transparent border-none p-0 cursor-pointer"
+                  >
+                    View Details ↗
+                  </button>
+                  <a
+                    href={threadcraftVenture.github}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-mono text-xs font-bold uppercase tracking-wider bg-brand-charcoalDark text-brand-creamPrimary hover:bg-brand-redAccent py-2 px-4 rounded-xl transition-colors no-underline"
+                  >
+                    GitHub ↗
+                  </a>
+                </div>
+              </article>
+
+              {/* Learning in Public: DSA Journey */}
+              <article className="lg:col-span-5 rounded-3xl p-6 sm:p-8 border border-brand-charcoalDark/15 bg-brand-creamSecondary/70 flex flex-col justify-between">
+                <div>
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <span className="font-mono text-[10px] font-bold text-brand-redAccent uppercase tracking-widest">
+                      Learning in Public
+                    </span>
+                    <span className="font-mono text-[10px] font-semibold bg-white border border-brand-charcoalDark/10 text-brand-charcoalMedium px-2.5 py-0.5 rounded-full">
+                      Ongoing Practice Repo
+                    </span>
+                  </div>
+
+                  <h3 className="font-heading font-bold text-2xl text-brand-charcoalDark mb-2.5">
+                    DSA Journey
+                  </h3>
+
+                  <p className="text-sm text-brand-charcoalMedium leading-relaxed mb-5">
+                    Documenting my progress as I learn data structures and algorithms in C++ and practise problem-solving.
+                  </p>
+
+                  <div className="bg-white border border-brand-charcoalDark/10 rounded-2xl p-4 mb-6">
+                    <div className="font-mono text-[10px] font-bold uppercase tracking-wider text-brand-charcoalDark mb-2.5">
+                      Topics Practised
                     </div>
-                    <div className="flex flex-wrap gap-1.5 mb-6">
-                      {threadcraftVenture.skills.map((skill) => (
+                    <div className="flex flex-wrap gap-1.5">
+                      {[
+                        'C++',
+                        'Arrays & Strings',
+                        'Linked Lists',
+                        'Stacks & Queues',
+                        'Recursion & Backtracking',
+                        'Trees & Graphs',
+                        'Dynamic Programming',
+                      ].map((topic) => (
                         <span
-                          key={skill}
-                          className="bg-brand-creamSecondary border border-brand-charcoalDark/10 text-brand-charcoalMedium font-mono text-[10px] py-1 px-2.5 rounded"
+                          key={topic}
+                          className="font-mono text-[11px] bg-brand-creamPrimary border border-brand-charcoalDark/10 text-brand-charcoalDark py-1 px-2.5 rounded-md"
                         >
-                          {skill}
+                          {topic}
                         </span>
                       ))}
                     </div>
                   </div>
+                </div>
 
-                  <div className="flex flex-wrap items-center gap-3 pt-4 border-t border-brand-charcoalDark/10">
-                    <button
-                      type="button"
-                      onClick={() => setActiveProject(threadcraftVenture)}
-                      className="font-mono text-xs font-bold uppercase tracking-wider text-brand-charcoalDark hover:text-brand-redAccent bg-transparent border-none p-0 cursor-pointer"
-                    >
-                      View Details ↗
-                    </button>
-                    <a
-                      href={threadcraftVenture.github}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="ml-auto font-mono text-xs font-bold uppercase tracking-wider bg-brand-charcoalDark text-brand-creamPrimary hover:bg-brand-redAccent py-2 px-4 rounded-xl transition-all duration-200 no-underline"
-                    >
-                      GitHub ↗
-                    </a>
-                  </div>
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-brand-charcoalDark/10">
+                  <span className="font-mono text-[11px] text-brand-charcoalMedium">
+                    Core CS fundamentals
+                  </span>
+                  <a
+                    href="https://github.com/ammuelsa17-ui/DSA-Journey"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-mono text-xs font-bold uppercase tracking-wider text-brand-redAccent hover:underline no-underline"
+                  >
+                    View Repository ↗
+                  </a>
                 </div>
               </article>
             </div>
           </div>
         </section>
 
-        {/* Section 5: Internship Experience */}
-        <section
-          id="internship"
-          ref={internshipRef}
-          className="relative text-brand-charcoalDark py-16 md:py-24 px-6 md:px-12 border-t border-brand-charcoalDark/5"
-        >
-          <div className="absolute inset-0 bg-brand-creamPrimary -z-20 pointer-events-none" />
-          <div className="w-full max-w-7xl mx-auto relative z-30">
-            <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 pointer-events-auto reveal-element">
-              <div className="text-left">
-                <div className="inline-flex items-center gap-2 font-mono text-xs font-bold text-brand-redAccent uppercase tracking-widest mb-4">
-                  <span>✦</span> 04 // Experience
-                </div>
-                <h2 className="font-heading font-black text-3xl sm:text-4xl md:text-5xl tracking-tight leading-none">
-                  Internship Experience
-                </h2>
-              </div>
-              <p className="text-brand-charcoalMedium max-w-md text-sm md:text-base mt-4 md:mt-0 text-left md:text-right">
-                Hands-on full-stack web development internship at ElevanceSkills with verified certificate, recommendation letter, and experience letter.
-              </p>
-            </div>
-
-            {/* Internship Overview Card */}
-            <div className="glass-card-dark rounded-3xl p-6 md:p-10 mb-10 border border-brand-charcoalDark/10 bg-brand-creamSecondary/70 reveal-element">
-              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-6 border-b border-brand-charcoalDark/10">
-                <div>
-                  <div className="flex flex-wrap items-center gap-2.5 mb-2">
-                    <span className="font-mono text-[10px] font-bold text-brand-redAccent bg-brand-redAccent/10 px-3 py-1 rounded-full border border-brand-redAccent/20 uppercase tracking-widest">
-                      Full Stack Web Development
-                    </span>
-                    <span className="font-mono text-[10px] font-bold text-emerald-900 bg-emerald-100 px-3 py-1 rounded-full border border-emerald-300 uppercase tracking-widest">
-                      Completed
-                    </span>
-                  </div>
-                  <h3 className="font-heading font-black text-2xl md:text-3xl text-brand-charcoalDark">
-                    ElevanceSkills
-                  </h3>
-                  <p className="font-mono text-xs text-brand-charcoalMedium mt-1">
-                    Full Stack Web Development Intern • June 12, 2026 – August 12, 2026 (2 Months)
-                  </p>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-3">
-                  <div className="bg-brand-creamPrimary border border-brand-charcoalDark/10 rounded-2xl py-2.5 px-4 text-center">
-                    <span className="block font-heading font-black text-lg text-brand-redAccent">2 Months</span>
-                    <span className="font-mono text-[10px] uppercase tracking-wider text-brand-charcoalMedium">Duration</span>
-                  </div>
-                  <div className="bg-brand-creamPrimary border border-brand-charcoalDark/10 rounded-2xl py-2.5 px-4 text-center">
-                    <span className="block font-heading font-black text-lg text-brand-redAccent">3 Letters</span>
-                    <span className="font-mono text-[10px] uppercase tracking-wider text-brand-charcoalMedium">Verified Docs</span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 pt-6">
-                <div className="lg:col-span-7 text-left">
-                  <h4 className="font-mono text-xs font-bold uppercase tracking-wider text-brand-charcoalDark mb-3">
-                    Work &amp; Internship Project (StackSphere)
-                  </h4>
-                  <p className="text-sm md:text-base text-brand-charcoalMedium leading-relaxed mb-4">
-                    Built <strong className="text-brand-charcoalDark">StackSphere</strong>, a full-stack community developer Q&amp;A platform implemented with Next.js, TypeScript, Tailwind CSS, NextAuth.js, and MongoDB—covering authentication, Q&amp;A threads, voting/comments, social posts, notifications, and subscription routes.
-                  </p>
-                  <p className="text-sm md:text-base text-brand-charcoalMedium leading-relaxed mb-5">
-                    Collaborated on feature delivery under structured timelines and received a formal experience letter and Letter of Recommendation upon completion.
-                  </p>
-
-                  {/* Link directly to StackSphere in Projects & GitHub */}
-                  <div className="flex flex-wrap items-center gap-3 mb-6">
-                    {stackSphereProject && (
-                      <button
-                        type="button"
-                        onClick={() => setActiveProject(stackSphereProject)}
-                        className="font-mono text-xs font-bold uppercase tracking-wider bg-brand-redAccent text-brand-creamPrimary hover:bg-brand-charcoalDark py-2.5 px-4 rounded-xl transition-all duration-200 cursor-pointer"
-                      >
-                        Inspect StackSphere Details ↗
-                      </button>
-                    )}
-                    <a
-                      href="https://github.com/ammuelsa17-ui/StackSphere"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="font-mono text-xs font-bold uppercase tracking-wider bg-brand-creamPrimary border border-brand-charcoalDark/20 hover:border-brand-redAccent text-brand-charcoalDark hover:text-brand-redAccent py-2.5 px-4 rounded-xl transition-all duration-200 no-underline"
-                    >
-                      StackSphere Repository ↗
-                    </a>
-                  </div>
-
-                  <div className="flex flex-wrap gap-2">
-                    {["Next.js", "React", "TypeScript", "MongoDB", "NextAuth.js", "Tailwind CSS"].map((tag) => (
-                      <span
-                        key={tag}
-                        className="font-mono text-[10px] font-semibold bg-brand-creamPrimary border border-brand-charcoalDark/10 text-brand-charcoalMedium py-1.5 px-3 rounded-lg"
-                      >
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="lg:col-span-5 bg-brand-creamPrimary/90 border border-brand-charcoalDark/10 rounded-2xl p-6 flex flex-col justify-between">
-                  <div>
-                    <div className="font-mono text-[10px] font-bold text-brand-redAccent uppercase tracking-widest mb-3">
-                      ✦ Recommendation Excerpt
-                    </div>
-                    <blockquote className="text-xs md:text-sm text-brand-charcoalDark italic leading-relaxed">
-                      "What truly stood out was Harshini Ilakkiya’s commitment to excellence and continuous improvement. His/Her curiosity, perseverance, and enthusiasm to take initiative made a lasting impact on our projects and team culture. I wholeheartedly recommend Harshini Ilakkiya."
-                    </blockquote>
-                  </div>
-                  <div className="mt-4 pt-3 border-t border-brand-charcoalDark/10 text-right">
-                    <span className="block font-heading font-black text-xs text-brand-charcoalDark">— Jay Kumar</span>
-                    <span className="font-mono text-[10px] text-brand-charcoalMedium">Chief Human Resources Officer, ElevanceSkills</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Documents Showcase */}
-            <div className="text-left mb-6 pointer-events-auto reveal-element">
-              <h3 className="font-heading font-extrabold text-xl md:text-2xl text-brand-charcoalDark">
-                Internship Documents
-              </h3>
-              <p className="font-mono text-xs text-brand-charcoalMedium mt-1">
-                Inspect each credential or download the official PDF.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 pointer-events-auto">
-              {internshipDocuments.map((doc, idx) => (
-                <article
-                  key={doc.id}
-                  className={`glass-card-dark flex flex-col overflow-hidden rounded-3xl group border border-brand-charcoalDark/10 hover:border-brand-redAccent/50 hover:shadow-xl transition-all duration-300 bg-brand-creamSecondary/70 reveal-element ${
-                    idx === 0 ? '' : idx === 1 ? 'reveal-delay-100' : 'reveal-delay-200'
-                  }`}
-                >
-                  <div className="relative h-52 overflow-hidden w-full bg-white border-b border-brand-charcoalDark/10 flex items-center justify-center p-3">
-                    <img
-                      src={doc.image}
-                      alt={doc.title}
-                      className="w-full h-full object-contain transition-transform duration-300 group-hover:scale-105"
-                    />
-                  </div>
-
-                  <div className="p-6 flex-1 flex flex-col justify-between">
-                    <div>
-                      <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono text-brand-charcoalMedium mb-2">
-                        <span className="font-bold text-brand-redAccent uppercase tracking-wider">{doc.category}</span>
-                        <span>{doc.date}</span>
-                      </div>
-                      <h4 className="font-heading font-black text-lg text-brand-charcoalDark mb-2 group-hover:text-brand-redAccent transition-colors duration-200">
-                        {doc.title}
-                      </h4>
-                      <p className="text-xs text-brand-charcoalMedium leading-relaxed mb-4">
-                        {doc.description}
-                      </p>
-                    </div>
-
-                    <div className="flex items-center justify-between border-t border-brand-charcoalDark/10 pt-4 mt-auto">
-                      <button
-                        type="button"
-                        onClick={() => setActiveDocument(doc)}
-                        className="text-xs font-mono font-bold uppercase tracking-wider text-brand-charcoalDark hover:text-brand-redAccent flex items-center gap-1 transition-colors duration-200 cursor-pointer bg-transparent border-none p-0"
-                      >
-                        Inspect <span aria-hidden="true">↗</span>
-                      </button>
-
-                      <a
-                        href={doc.pdf}
-                        download
-                        className="font-mono text-[10px] font-bold uppercase tracking-wider bg-brand-creamPrimary border border-brand-charcoalDark/15 hover:border-brand-redAccent hover:text-brand-redAccent text-brand-charcoalDark py-1.5 px-3 rounded-lg transition-all duration-200 flex items-center gap-1.5 no-underline"
-                      >
-                        <svg className="w-3 h-3 fill-none stroke-current" strokeWidth="2.5" viewBox="0 0 24 24" aria-hidden="true">
-                          <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                        </svg>
-                        PDF
-                      </a>
-                    </div>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Section 6: Achievements & Certifications */}
-        <section
-          id="achievements"
-          ref={achievementsRef}
-          className="relative text-brand-charcoalDark py-16 md:py-24 px-6 md:px-12 border-t border-brand-charcoalDark/5"
-        >
-          <div className="absolute inset-0 bg-brand-creamPrimary -z-20 pointer-events-none" />
-          <div className="w-full max-w-7xl mx-auto relative z-30">
-            <div className="text-left mb-12 pointer-events-auto reveal-element">
-              <div className="inline-flex items-center gap-2 font-mono text-xs font-bold text-brand-redAccent uppercase tracking-widest mb-4">
-                <span>✦</span> 05 // Achievements
-              </div>
-              <h2 className="font-heading font-black text-3xl sm:text-4xl md:text-5xl tracking-tight leading-none mb-4">
-                Achievements &amp; Certifications
-              </h2>
-              <p className="text-brand-charcoalMedium max-w-xl text-base md:text-lg">
-                Hackathon placements, mentorship credentials, and technical event recognitions.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 pointer-events-auto">
-              {/* Achievement 1: CareerOS AI 3rd Rank */}
-              <article className="glass-card-dark border-l-4 border-l-brand-redAccent p-7 hover:shadow-xl transition-all duration-300 relative overflow-hidden reveal-element">
-                <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 rounded-2xl bg-brand-redAccent/10 border border-brand-redAccent/20 flex items-center justify-center flex-shrink-0 text-xl" aria-hidden="true">
-                    🥉
-                  </div>
-                  <div>
-                    <span className="inline-block font-mono text-[10px] font-bold text-brand-redAccent bg-brand-redAccent/10 px-2.5 py-1 rounded-full border border-brand-redAccent/20 uppercase tracking-wider mb-3">
-                      UnsaidTalks Hackathon 2026
-                    </span>
-                    <h3 className="font-heading font-black text-lg text-brand-charcoalDark leading-snug mb-2">
-                      3rd Rank (2nd Runner-Up) — CareerOS AI
-                    </h3>
-                    <p className="text-sm text-brand-charcoalMedium leading-relaxed mb-4">
-                      Placed 3rd in the AI-Powered Career Development Hackathon 2026 organised by UnsaidTalks Education, building CareerOS AI during an 8-hour challenge.
-                    </p>
-                    <div className="font-mono text-[11px] text-brand-charcoalMedium">
-                      Organiser: UnsaidTalks Education • 2026
-                    </div>
-                  </div>
-                </div>
-              </article>
-
-              {/* Achievement 2: Certificate of Excellence */}
-              <article className="glass-card-dark border-l-4 border-l-brand-redAccent p-7 hover:shadow-xl transition-all duration-300 relative overflow-hidden reveal-element reveal-delay-75">
-                <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 rounded-2xl bg-brand-redAccent/10 border border-brand-redAccent/20 flex items-center justify-center flex-shrink-0 text-xl" aria-hidden="true">
-                    📜
-                  </div>
-                  <div>
-                    <span className="inline-block font-mono text-[10px] font-bold text-brand-redAccent bg-brand-redAccent/10 px-2.5 py-1 rounded-full border border-brand-redAccent/20 uppercase tracking-wider mb-3">
-                      Mentorship Credential
-                    </span>
-                    <h3 className="font-heading font-black text-lg text-brand-charcoalDark leading-snug mb-2">
-                      Certificate of Excellence
-                    </h3>
-                    <p className="text-sm text-brand-charcoalMedium leading-relaxed mb-4">
-                      Issued by UnsaidTalks Mentorship Program — Starter.
-                    </p>
-                    <div className="space-y-1 font-mono text-[11px] text-brand-charcoalMedium">
-                      <div>Issued: 5 December 2026</div>
-                      <div>
-                        Credential ID:{' '}
-                        <span className="text-brand-charcoalDark font-bold">C30A739C6AB6</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </article>
-
-              {/* Achievement 3: Mastermind 2K26 */}
-              <article className="glass-card-dark border-l-4 border-l-brand-redAccent p-7 hover:shadow-xl transition-all duration-300 relative overflow-hidden reveal-element reveal-delay-150">
-                <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 rounded-2xl bg-brand-redAccent/10 border border-brand-redAccent/20 flex items-center justify-center flex-shrink-0 text-xl" aria-hidden="true">
-                    🏆
-                  </div>
-                  <div>
-                    <span className="inline-block font-mono text-[10px] font-bold text-brand-redAccent bg-brand-redAccent/10 px-2.5 py-1 rounded-full border border-brand-redAccent/20 uppercase tracking-wider mb-3">
-                      Mastermind 2K26 • 1st Prize
-                    </span>
-                    <h3 className="font-heading font-black text-lg text-brand-charcoalDark leading-snug mb-2">
-                      1st Prize Winner
-                    </h3>
-                    <p className="text-sm text-brand-charcoalMedium leading-relaxed mb-4">
-                      Built a campus portal prototype for students and faculty and placed 1st among first-year teams at Mastermind 2K26, Karpagam Institute of Technology.
-                    </p>
-                    <div className="font-mono text-[11px] text-brand-charcoalMedium">
-                      Karpagam Institute of Technology • 2026
-                    </div>
-                  </div>
-                </div>
-              </article>
-
-              {/* Achievement 4: Hackversa */}
-              <article className="glass-card-dark border-l-4 border-l-brand-redAccent p-7 hover:shadow-xl transition-all duration-300 relative overflow-hidden reveal-element">
-                <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 rounded-2xl bg-brand-redAccent/10 border border-brand-redAccent/20 flex items-center justify-center flex-shrink-0 text-xl" aria-hidden="true">
-                    🥈
-                  </div>
-                  <div>
-                    <span className="inline-block font-mono text-[10px] font-bold text-brand-redAccent bg-brand-redAccent/10 px-2.5 py-1 rounded-full border border-brand-redAccent/20 uppercase tracking-wider mb-3">
-                      Hackversa • 2nd Prize
-                    </span>
-                    <h3 className="font-heading font-black text-lg text-brand-charcoalDark leading-snug mb-2">
-                      2nd Prize Winner
-                    </h3>
-                    <p className="text-sm text-brand-charcoalMedium leading-relaxed mb-4">
-                      Placed 2nd at Hackversa, an open competition across all academic years at Karpagam Institute of Technology.
-                    </p>
-                    <div className="font-mono text-[11px] text-brand-charcoalMedium">
-                      Karpagam Institute of Technology • 2026
-                    </div>
-                  </div>
-                </div>
-              </article>
-
-              {/* Achievement 5: OOSC 4.0 Hackathon */}
-              <article className="glass-card-dark border-l-4 border-l-brand-redAccent p-7 hover:shadow-xl transition-all duration-300 relative overflow-hidden reveal-element reveal-delay-75">
-                <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 rounded-2xl bg-brand-redAccent/10 border border-brand-redAccent/20 flex items-center justify-center flex-shrink-0 text-xl" aria-hidden="true">
-                    🎖️
-                  </div>
-                  <div>
-                    <span className="inline-block font-mono text-[10px] font-bold text-brand-redAccent bg-brand-redAccent/10 px-2.5 py-1 rounded-full border border-brand-redAccent/20 uppercase tracking-wider mb-3">
-                      OOSC 4.0 • IIIT Allahabad
-                    </span>
-                    <h3 className="font-heading font-black text-lg text-brand-charcoalDark leading-snug mb-2">
-                      OOSC 4.0 Hackathon Participant
-                    </h3>
-                    <p className="text-sm text-brand-charcoalMedium leading-relaxed mb-4">
-                      Participated in the OOSC 4.0 Hackathon of Opportunity Open Source Conference organised by IIIT Allahabad via Unstop.
-                    </p>
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                      <span className="font-mono text-[11px] text-brand-charcoalMedium">IIIT Allahabad • 2026</span>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setActiveDocument({
-                            id: 'oosc',
-                            title: 'OOSC 4.0 Hackathon — Certificate of Participation',
-                            category: 'NATIONAL HACKATHON',
-                            issuer: 'IIIT Allahabad & Unstop',
-                            signee: 'OOSC 4.0 Organizing Team',
-                            date: '2026',
-                            tenure: 'OOSC 4.0 Hackathon',
-                            docId: 'Unstop Verified',
-                            image: `${process.env.PUBLIC_URL}/oosc_certificate.jpg`,
-                            pdf: `${process.env.PUBLIC_URL}/oosc_certificate.jpg`,
-                            description:
-                              'Officially certifies that Harshini Ilakkiya from Karpagam Institute of Technology (KIT), Coimbatore participated in the OOSC 4.0 Hackathon of Opportunity Open Source Conference (OOSC) 4.0 organized by Indian Institute of Information Technology (IIIT), Allahabad.',
-                          })
-                        }
-                        className="font-mono text-[11px] font-bold text-brand-redAccent hover:underline cursor-pointer bg-transparent border-none p-0"
-                      >
-                        Inspect Certificate ↗
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </article>
-            </div>
-          </div>
-        </section>
-
-        {/* Section 7: Contact */}
+        {/* Section 8: Contact & Footer */}
         <section
           id="contact"
           ref={contactRef}
-          className="relative text-brand-charcoalDark pt-16 md:pt-24 pb-12 px-6 md:px-12 overflow-hidden flex flex-col justify-between border-t border-brand-charcoalDark/5"
+          className="relative bg-brand-creamPrimary text-brand-charcoalDark pt-12 md:pt-16 pb-12 px-5 sm:px-8 md:px-12 border-t border-brand-charcoalDark/10"
         >
-          <div className="absolute inset-0 bg-brand-creamPrimary -z-20 pointer-events-none" />
-
-          <div className="w-full max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center relative z-10 pointer-events-auto">
-            {/* Left side details */}
-            <div className="lg:col-span-6 text-left reveal-element">
-              <div className="inline-flex items-center gap-2 font-mono text-xs font-bold text-brand-redAccent uppercase tracking-widest mb-4">
-                <span>✦</span> 06 // Contact
+          <div className="w-full max-w-7xl mx-auto">
+            <div className="rounded-3xl bg-brand-charcoalDark text-brand-creamPrimary p-8 sm:p-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+              <div className="lg:col-span-7 text-left">
+                <div className="inline-flex items-center gap-2 font-mono text-xs font-bold text-brand-redAccent uppercase tracking-widest mb-3">
+                  <span>✦</span> 07 // Contact
+                </div>
+                <h2 className="font-heading font-bold text-3xl sm:text-4xl tracking-tight leading-tight text-brand-creamPrimary mb-4">
+                  Let’s connect for internships &amp; engineering projects.
+                </h2>
+                <p className="text-white/75 text-sm sm:text-base leading-relaxed max-w-xl">
+                  Open to remote software engineering and full-stack internships. Reach out directly at{' '}
+                  <a
+                    href={`mailto:${CONTACT_EMAIL}`}
+                    className="font-mono text-brand-creamPrimary underline decoration-brand-redAccent underline-offset-4 hover:text-brand-redAccent"
+                  >
+                    {CONTACT_EMAIL}
+                  </a>{' '}
+                  — clicking Open Email App launches your default mail client.
+                </p>
               </div>
-              <h2 className="font-heading font-black text-3xl sm:text-4xl md:text-5xl tracking-tight leading-none mb-5">
-                Let’s connect for <br />
-                <span className="text-brand-redAccent">internships &amp; projects.</span>
-              </h2>
-              <p className="text-brand-charcoalMedium mb-8 max-w-md leading-relaxed">
-                I’m open to remote software engineering and full-stack development internships, as well as collaborative student projects.
-              </p>
 
-              <div className="flex flex-col gap-5">
-                <div className="flex items-center gap-4">
-                  <div className="w-10 h-10 rounded-xl bg-brand-creamSecondary border border-brand-charcoalDark/10 text-brand-redAccent flex items-center justify-center font-bold" aria-hidden="true">
-                    ✉
-                  </div>
-                  <div>
-                    <div className="font-mono text-[10px] text-brand-charcoalMedium uppercase">Email</div>
+              <div className="lg:col-span-5 flex flex-col gap-3">
+                <div className="flex flex-col sm:flex-row gap-3">
+                  <a
+                    href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('Internship / Collaboration Inquiry')}`}
+                    className="flex-1 bg-brand-redAccent hover:bg-white hover:text-brand-charcoalDark text-brand-creamPrimary font-mono text-xs font-bold uppercase tracking-wider py-3.5 px-5 rounded-xl transition-colors text-center no-underline"
+                  >
+                    Open Email App ✉
+                  </a>
+                  <button
+                    type="button"
+                    onClick={handleCopyEmail}
+                    className="flex-1 bg-white/10 hover:bg-white/20 border border-white/15 text-brand-creamPrimary font-mono text-xs font-bold uppercase tracking-wider py-3.5 px-5 rounded-xl transition-colors cursor-pointer"
+                  >
+                    {copiedEmail ? 'Email Copied ✓' : 'Copy Email'}
+                  </button>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-white/10 text-xs font-mono">
+                  <span className="text-white/60">Coimbatore, India</span>
+                  <div className="flex items-center gap-4">
                     <a
-                      href={`mailto:${CONTACT_EMAIL}`}
-                      className="font-bold text-sm text-brand-charcoalDark hover:text-brand-redAccent transition-colors no-underline"
+                      href={GITHUB_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-brand-creamPrimary hover:text-brand-redAccent transition-colors no-underline"
                     >
-                      {CONTACT_EMAIL}
+                      GitHub ↗
+                    </a>
+                    <a
+                      href={LINKEDIN_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="Harshini I on LinkedIn"
+                      className="text-brand-creamPrimary hover:text-brand-redAccent transition-colors no-underline"
+                    >
+                      LinkedIn ↗
                     </a>
                   </div>
                 </div>
-
-                <div className="flex items-center gap-4">
-                  <div className="w-10 h-10 rounded-xl bg-brand-creamSecondary border border-brand-charcoalDark/10 text-brand-redAccent flex items-center justify-center font-bold" aria-hidden="true">
-                    📍
-                  </div>
-                  <div>
-                    <div className="font-mono text-[10px] text-brand-charcoalMedium uppercase">Location</div>
-                    <div className="font-bold text-sm">Coimbatore, Tamil Nadu, India</div>
-                  </div>
-                </div>
               </div>
             </div>
 
-            {/* Right side Direct Email Action Card */}
-            <div className="lg:col-span-6 glass-card-dark p-8 md:p-10 shadow-xl relative rounded-3xl border border-brand-charcoalDark/10 bg-brand-creamSecondary/70 reveal-element reveal-delay-100">
-              <h3 className="font-heading font-black text-2xl text-brand-charcoalDark mb-3">
-                Send an Email
-              </h3>
-              <p className="text-sm text-brand-charcoalMedium leading-relaxed mb-6">
-                Reach out directly at{' '}
-                <span className="font-mono font-semibold text-brand-charcoalDark">{CONTACT_EMAIL}</span>. Clicking the button below opens your default email app with a pre-filled subject line.
-              </p>
-
-              <div className="flex flex-col sm:flex-row gap-3 mb-6">
+            {/* Clean Footer */}
+            <footer className="mt-12 pt-8 border-t border-brand-charcoalDark/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs font-mono text-brand-charcoalMedium">
+              <div>© 2026 Harshini I. · Built with React &amp; Tailwind CSS.</div>
+              <div className="flex flex-wrap items-center gap-5">
                 <a
-                  href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('Internship / Collaboration Inquiry')}`}
-                  className="flex-1 bg-brand-redAccent text-brand-creamPrimary font-mono text-xs font-bold uppercase tracking-wider py-4 px-6 rounded-xl hover:bg-brand-charcoalDark transition-all duration-300 text-center no-underline shadow-md"
+                  href={`${process.env.PUBLIC_URL}/resume.pdf`}
+                  download="Harshini_I_Resume.pdf"
+                  className="text-brand-charcoalMedium hover:text-brand-redAccent transition-colors no-underline"
                 >
-                  Open Email App ✉
+                  Download Résumé
                 </a>
-
-                <button
-                  type="button"
-                  onClick={handleCopyEmail}
-                  className="flex-1 bg-brand-creamPrimary border border-brand-charcoalDark/20 hover:border-brand-redAccent text-brand-charcoalDark hover:text-brand-redAccent font-mono text-xs font-bold uppercase tracking-wider py-4 px-6 rounded-xl transition-all duration-300 cursor-pointer"
+                <a
+                  href={GITHUB_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-brand-charcoalMedium hover:text-brand-redAccent transition-colors no-underline"
                 >
-                  {copiedEmail ? 'Email Copied ✓' : 'Copy Email Address'}
-                </button>
+                  GitHub
+                </a>
+                <a
+                  href={LINKEDIN_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Harshini I on LinkedIn"
+                  className="text-brand-charcoalMedium hover:text-brand-redAccent transition-colors no-underline"
+                >
+                  LinkedIn
+                </a>
               </div>
-
-              <div className="pt-5 border-t border-brand-charcoalDark/10 flex flex-wrap items-center justify-between gap-4">
-                <span className="font-mono text-xs text-brand-charcoalMedium">
-                  Profiles:
-                </span>
-                <div className="flex items-center gap-4">
-                  <a
-                    href={GITHUB_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-mono text-xs font-bold text-brand-charcoalDark hover:text-brand-redAccent transition-colors no-underline"
-                  >
-                    GitHub ↗
-                  </a>
-                  <a
-                    href={LINKEDIN_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-mono text-xs font-bold text-brand-charcoalDark hover:text-brand-redAccent transition-colors no-underline"
-                  >
-                    LinkedIn ↗
-                  </a>
-                </div>
-              </div>
-            </div>
+            </footer>
           </div>
-
-          {/* Footer Area */}
-          <footer className="w-full mt-20 border-t border-brand-charcoalDark/10 pt-12 pointer-events-auto">
-            <div className="w-full max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8 text-left mb-12">
-              <div>
-                <h4 className="font-mono text-xs font-bold text-brand-charcoalDark uppercase tracking-wider mb-3">
-                  Focus Areas
-                </h4>
-                <p className="text-xs text-brand-charcoalMedium leading-relaxed">
-                  Full-Stack Web Development (React, Next.js) <br />
-                  AI API Integrations &amp; Structured Workflows <br />
-                  DSA in C++ &amp; CS Fundamentals
-                </p>
-              </div>
-              <div>
-                <h4 className="font-mono text-xs font-bold text-brand-charcoalDark uppercase tracking-wider mb-3">
-                  Availability
-                </h4>
-                <p className="text-xs text-brand-charcoalMedium leading-relaxed">
-                  Open to remote software engineering internships <br />
-                  Email: {CONTACT_EMAIL}
-                </p>
-              </div>
-              <div>
-                <h4 className="font-mono text-xs font-bold text-brand-charcoalDark uppercase tracking-wider mb-3">
-                  Links
-                </h4>
-                <div className="flex flex-wrap gap-4">
-                  <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" className="text-xs text-brand-charcoalMedium hover:text-brand-redAccent transition-colors">
-                    GitHub
-                  </a>
-                  <a href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer" className="text-xs text-brand-charcoalMedium hover:text-brand-redAccent transition-colors">
-                    LinkedIn
-                  </a>
-                  <a
-                    href={`${process.env.PUBLIC_URL}/resume.pdf`}
-                    download="Harshini_I_Resume.pdf"
-                    className="text-xs text-brand-charcoalMedium hover:text-brand-redAccent transition-colors"
-                  >
-                    Resume PDF
-                  </a>
-                </div>
-              </div>
-            </div>
-
-            <div className="w-full max-w-7xl mx-auto text-center text-xs font-mono text-brand-charcoalMedium/70 pt-6 border-t border-brand-charcoalDark/5">
-              © 2026 Harshini I. Built with React &amp; Tailwind CSS.
-            </div>
-          </footer>
         </section>
       </main>
 
